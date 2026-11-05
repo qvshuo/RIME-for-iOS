@@ -23,7 +23,7 @@ Tests/
 Frameworks/                  Committed binary xcframeworks
 Resources/SharedSupport/     Bundled RIME sources and precompiled build/*.bin
 scripts/                     Optional engine/data rebuilding
-screenshots/                 Keyboard appearance
+images/                      README logo and keyboard screenshots
 project.yml                  XcodeGen source of truth
 RIMEForiOS.xcodeproj/         Generated project and shared schemes
 README.md                    Installation and privacy

@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="96" height="96" src="logo.png" alt="RIME for iOS logo">
+  <img width="96" height="96" src="images/logo.png" alt="RIME for iOS logo">
 </p>
 
 # RIME for iOS
@@ -15,8 +15,8 @@
 ## 截图
 
 <p align="center">
-  <img width="315" src="screenshots/light.png" alt="RIME for iOS 浅色模式">
-  <img width="315" src="screenshots/dark.png" alt="RIME for iOS 深色模式">
+  <img width="315" src="images/light.png" alt="RIME for iOS 浅色模式">
+  <img width="315" src="images/dark.png" alt="RIME for iOS 深色模式">
 </p>
 
 ## 安装
