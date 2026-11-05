@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="96" height="96" style="border-radius: 22%;" src="App/Assets.xcassets/AppIcon.appiconset/Icon-AppStore.png" alt="RIME for iOS logo">
+  <img width="96" height="96" src="logo.png" alt="RIME for iOS logo">
 </p>
 
 # RIME for iOS
