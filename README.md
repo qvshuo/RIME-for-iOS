@@ -15,8 +15,8 @@
 ## 截图
 
 <p align="center">
-  <img width="315" src="images/light.png" alt="RIME for iOS 浅色模式">
-  <img width="315" src="images/dark.png" alt="RIME for iOS 深色模式">
+  <img width="315" src="images/screenshots/light.png" alt="RIME for iOS 浅色模式">
+  <img width="315" src="images/screenshots/dark.png" alt="RIME for iOS 深色模式">
 </p>
 
 ## 安装
