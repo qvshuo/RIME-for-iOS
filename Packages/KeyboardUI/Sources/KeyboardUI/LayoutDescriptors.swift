@@ -1,19 +1,17 @@
 import Foundation
-import KeyboardModels
 
 public struct KeyDescriptor: Sendable {
     public let label: String
-    public let action: KeyAction
+    public let action: KeyCapAction
     public let style: KeyStyle
     public let width: CGFloat
-    /// JSON 的 fixed 为点宽；nil 表示参与弹性分摊。
     public let fixedWidth: CGFloat?
 
     public init(
         label: String,
-        action: KeyAction,
-        style: KeyStyle,
-        width: CGFloat,
+        action: KeyCapAction,
+        style: KeyStyle = .normal,
+        width: CGFloat = 1.0,
         fixedWidth: CGFloat? = nil
     ) {
         self.label = label
@@ -34,9 +32,8 @@ public struct KeyDescriptor: Sendable {
     }
 }
 
-public enum KeyStyle: String, Sendable {
+public enum KeyStyle: Sendable, Equatable {
     case normal
-    case special
     case confirm
 }
 

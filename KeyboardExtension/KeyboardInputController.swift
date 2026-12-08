@@ -1,28 +1,24 @@
 import UIKit
 import SwiftUI
 import RimeEngine
-import RimeSync
-import KeyboardModels
 import KeyboardUI
 
 final class KeyboardInputController: UIInputViewController {
     private let rimeContext = RimeContext.shared
-    private let inputState = InputState()
-    private let sessionID = UUID()
+    private let session = KeyboardSessionModel(isMaintenanceRunning: { ExtensionMaintenance.shared.isRunning })
+    private let markedText = MarkedTextSession()
+    private let management = KeyboardManagement()
+    private let controllerID = UUID()
     private var documentID: UUID?
     private var needsDocumentReset = false
-    private var displayedPreedit: String = ""
-    private var hostingController: UIHostingController<KeyboardView>?
+    private var hostingController: UIHostingController<ManagedKeyboardView>?
     private var doubleSpaceTracker = DoubleSpaceTracker(interval: 0.35)
 
-    private var lastKeyboardType: UIKeyboardType?
-    private var lastReturnKeyType: UIReturnKeyType?
-
     deinit {
-        KeyboardDiagnostics.shared.endSession(sessionID.uuidString)
+        KeyboardDiagnostics.shared.endSession(controllerID.uuidString)
         let rime = rimeContext
-        let owner = sessionID
-        WebDAVSync.runAfterSync { rime.releaseSession(owner) }
+        let owner = controllerID
+        ExtensionMaintenance.queue.async { rime.releaseSession(owner) }
     }
 
     override func loadView() {
@@ -34,35 +30,33 @@ final class KeyboardInputController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // 扩展只加载预构建数据，全量部署可能超过进程内存预算。
-        rimeContext.claimSession(sessionID)
-        KeyboardDiagnostics.shared.beginSession(sessionID.uuidString)
+        rimeContext.claimSession(controllerID)
+        KeyboardDiagnostics.shared.beginSession(controllerID.uuidString)
         rimeContext.log("Keyboard: viewDidLoad")
-        Task {
-            // 已在维护中的进程不重复启动引擎，避免主线程等待后台持有的引擎锁。
-            guard !inputState.isSyncing else { return }
-            await rimeContext.start()
-        }
+        startEngineIfNeeded()
 
-        createKeyboardView()
+        let hostingController = UIHostingController(rootView: makeKeyboardView())
+        hostingController.sizingOptions = .intrinsicContentSize
+        hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+        hostingController.view.backgroundColor = .clear
+        view.backgroundColor = .clear
+        self.hostingController = hostingController
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        refreshDocumentState()
-        refreshInputTextState()
-        refreshKeyboardContext()
+        refreshHostContext()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        inputState.isVisible = true
-        resetDoubleSpaceState()
+        session.isVisible = true
+        doubleSpaceTracker.reset()
         KeyboardDiagnostics.shared.record("键盘显示")
-        refreshDocumentState()
-        refreshInputTextState()
-        refreshKeyboardContext()
-        // 即将显示时再挂载，避免键盘滑入过程中因宿主尺寸更新而跳动。
+        management.refreshDictionaryStatus()
+        refreshHostContext(activating: true)
+        startEngineIfNeeded()
+
         guard let hostingController, hostingController.view.superview == nil else { return }
         addChild(hostingController)
         view.addSubview(hostingController.view)
@@ -75,7 +69,6 @@ final class KeyboardInputController: UIInputViewController {
         hostingController.didMove(toParent: self)
 
         view.window?.gestureRecognizers?.forEach { recognizer in
-            // 只修改普通手势识别器，避免触碰系统 gate gesture recognizer 产生警告。
             let className = String(describing: type(of: recognizer))
             if !className.contains("System") {
                 recognizer.delaysTouchesBegan = false
@@ -85,38 +78,48 @@ final class KeyboardInputController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        inputState.isVisible = false
+        session.isVisible = false
+        session.resetForDocumentChange()
+        management.stop()
         KeyboardDiagnostics.shared.record("键盘隐藏")
-        resetDoubleSpaceState()
+        doubleSpaceTracker.reset()
     }
 
-    /// 切换输入框时，UIKit 可能返回 nil；将其视作身份变化，不能拒绝后续输入。
-    private func refreshDocumentState() {
+    private func refreshHostContext(activating: Bool = false) {
+        if session.isVisible {
+            management.update(proxy: textDocumentProxy, fullAccess: hasFullAccess)
+        }
+        guard !management.isManaging else { return }
+        refreshDocumentState(activating: activating)
+        let hasText = hasText(in: textDocumentProxy)
+        if session.hasInputText != hasText { session.hasInputText = hasText }
+        session.handleReturnKeyType(textDocumentProxy.returnKeyType ?? .default)
+        let keyboardType = textDocumentProxy.keyboardType ?? .default
+        if session.handleKeyboardTypeChange(keyboardType) || activating, !session.isMaintenanceActive {
+            rimeContext.setAsciiMode(session.inputLanguage == .english)
+        }
+    }
+
+    private static let documentIDSelector = NSSelectorFromString("documentIdentifier")
+
+    private func refreshDocumentState(activating: Bool = false) {
         let proxy = textDocumentProxy as? NSObject
-        let current = proxy?.value(forKey: "documentIdentifier") as? UUID
-        if documentID != current {
+        let current = proxy?.responds(to: Self.documentIDSelector) == true
+            ? proxy?.perform(Self.documentIDSelector)?.takeUnretainedValue() as? UUID
+            : nil
+        if documentID != current || (activating && current == nil) {
             needsDocumentReset = true
-            displayedPreedit = ""
-            resetDoubleSpaceState()
+            session.resetForDocumentChange()
+            markedText.clearTracking()
+            doubleSpaceTracker.reset()
         }
         documentID = current
-        // 维护持有引擎锁时不阻塞主线程；恢复输入前再丢弃旧输入框的组合。
-        if needsDocumentReset, !inputState.isSyncing {
+        if needsDocumentReset, !session.isMaintenanceActive {
             rimeContext.reset()
             needsDocumentReset = false
         }
     }
 
-    private func refreshKeyboardContext() {
-        let type = textDocumentProxy.keyboardType
-        let returnType = textDocumentProxy.returnKeyType
-        guard type != lastKeyboardType || returnType != lastReturnKeyType else { return }
-        lastKeyboardType = type
-        lastReturnKeyType = returnType
-        hostingController?.rootView = makeKeyboardView()
-    }
-
-    /// 部分宿主的 hasText 不可靠，需要用可见上下文兜底。
     private func hasText(in proxy: UITextDocumentProxy) -> Bool {
         if proxy.hasText { return true }
         return !(proxy.documentContextBeforeInput?.isEmpty ?? true)
@@ -124,130 +127,79 @@ final class KeyboardInputController: UIInputViewController {
             || !(proxy.selectedText?.isEmpty ?? true)
     }
 
-    private func refreshInputTextState() {
-        let hasText = hasText(in: textDocumentProxy)
-        if inputState.hasInputText != hasText { inputState.hasInputText = hasText }
-    }
-
-    private func createKeyboardView() {
-        let hostingController = UIHostingController(rootView: makeKeyboardView())
-        // 同步页编辑时内容会变高，须把 SwiftUI 尺寸变化传递给系统键盘容器。
-        hostingController.sizingOptions = .intrinsicContentSize
-        hostingController.view.translatesAutoresizingMaskIntoConstraints = false
-        // UIKit 层全透明，面板背景由系统键盘容器绘制。
-        hostingController.view.backgroundColor = .clear
-        view.backgroundColor = .clear
-        self.hostingController = hostingController
-    }
-
-    private func makeKeyboardView() -> KeyboardView {
-        KeyboardView(
-            rimeContext: rimeContext,
-            inputState: inputState,
-            keyboardType: textDocumentProxy.keyboardType ?? .default,
-            returnKeyType: textDocumentProxy.returnKeyType ?? .default,
-            hasFullAccess: { [weak self] in self?.hasFullAccess ?? false },
-            onKey: { [weak self] action in
-                self?.handleKeyAction(action)
-            },
-            onExportLogs: { [weak self] in self?.exportLogs() }
-        )
-    }
-
-    private func exportLogs() {
-        guard let presenter = hostingController,
-              presenter.presentedViewController == nil else { return }
-        do {
-            let archive = try KeyboardDiagnostics.shared.export()
-            let activity = UIActivityViewController(activityItems: [archive], applicationActivities: nil)
-            activity.modalPresentationStyle = .popover
-            activity.popoverPresentationController?.sourceView = presenter.view
-            activity.popoverPresentationController?.delegate = self
-            activity.popoverPresentationController?.permittedArrowDirections = []
-            // 分享面板沿用日志页尺寸，不改变系统键盘容器的高度。
-            activity.preferredContentSize = presenter.view.bounds.size
-            activity.popoverPresentationController?.sourceRect = CGRect(
-                x: presenter.view.bounds.midX, y: presenter.view.bounds.maxY, width: 1, height: 1
-            )
-            presenter.present(activity, animated: true)
-        } catch {
-            KeyboardDiagnostics.shared.record("日志导出失败：\(error.localizedDescription)")
+    private func startEngineIfNeeded() {
+        Task {
+            guard !session.isMaintenanceActive, !management.isManaging, management.dictionaryInstalled else { return }
+            await rimeContext.start()
         }
     }
 
-    private func handleKeyAction(_ action: KeyAction) {
-        guard inputState.isVisible else { return }
+    private func makeKeyboardView() -> ManagedKeyboardView {
+        ManagedKeyboardView(
+            keyboard: KeyboardView(
+                rimeContext: rimeContext,
+                session: session,
+                onCommand: { [weak self] in self?.handleCommand($0) }
+            ),
+            management: management,
+            switchKeyboard: needsInputModeSwitchKey ? { [weak self] in self?.advanceToNextInputMode() } : nil
+        )
+    }
+
+    private func handleCommand(_ command: InputCommand) {
+        guard session.isVisible, !session.isMaintenanceActive, !management.isManaging, management.dictionaryInstalled else { return }
         refreshDocumentState()
+
         var handled = false
-        var preeditBefore: String = ""
-        switch action {
-        case .character(let char):
-            resetDoubleSpaceState()
+        var preeditBefore = ""
+
+        switch command {
+        case .rimeCharacter(let char):
+            doubleSpaceTracker.reset()
             let keyCode = rimeKeyCode(forCharacter: char) ?? 0
             handled = rimeContext.processKey(keyCode)
-            // 未处理的英文字符直接上屏；仍有组合时不能重复插入。
             if !handled && rimeContext.preedit.isEmpty {
                 insertToProxy(char)
-                displayedPreedit = ""
+                markedText.clearTracking()
             }
-        case .composingInput(let text):
-            resetDoubleSpaceState()
+        case .literalComposition(let text):
+            doubleSpaceTracker.reset()
             handled = rimeContext.appendLiteralInput(text)
-        case .directInput(let text):
+        case .directText(let text):
+            doubleSpaceTracker.reset()
             if !rimeContext.preedit.isEmpty {
-                resetDoubleSpaceState()
-                // 组合与后续字符必须作为一次宿主写入，避免跨进程光标更新晚于第二次插入。
-                MarkedTextWriter.finishComposition(appending: text, from: rimeContext,
-                                                  replacingMarkedText: !displayedPreedit.isEmpty, to: textDocumentProxy)
-                inputState.hasInputText = true
-                displayedPreedit = ""
+                markedText.finishComposition(appending: text, from: rimeContext, to: textDocumentProxy)
+                session.hasInputText = true
                 return
             }
-            if text == " " {
-                if !handleDoubleSpaceAsPeriod(".") {
-                    insertToProxy(" ")
-                    doubleSpaceTracker.markLiteralSpaceInserted()
-                }
-                return
-            }
-            resetDoubleSpaceState()
             insertToProxy(text)
             return
         case .backspace:
-            resetDoubleSpaceState()
+            doubleSpaceTracker.reset()
             if rimeContext.preedit.isEmpty {
                 textDocumentProxy.deleteBackward()
-                displayedPreedit = ""
+                markedText.clearTracking()
             } else {
                 handled = rimeContext.processKey(XK_BackSpace)
                 if !handled {
                     textDocumentProxy.deleteBackward()
-                    displayedPreedit = ""
+                    markedText.clearTracking()
                 }
             }
-        case .space:
-            // 候选提交不参与双空格句号判定。
-            if rimeContext.preedit.isEmpty, handleDoubleSpaceAsPeriod("。") {
-                return
-            }
+        case .space(let language):
+            let period = language == .chinese ? "。" : "."
             if rimeContext.preedit.isEmpty {
-                insertToProxy(" ")
-                doubleSpaceTracker.markLiteralSpaceInserted()
+                insertSpace(period: period)
                 return
             }
             handled = rimeContext.processKey(XK_space)
             if !handled {
-                insertToProxy(" ")
-                doubleSpaceTracker.markLiteralSpaceInserted()
-            } else {
-                resetDoubleSpaceState()
+                insertSpace(period: period)
+                return
             }
-        case .startSync:
-            resetDoubleSpaceState()
-            startManualSync()
-            return
+            doubleSpaceTracker.reset()
         case .return:
-            resetDoubleSpaceState()
+            doubleSpaceTracker.reset()
             if rimeContext.preedit.isEmpty {
                 insertToProxy("\n")
                 return
@@ -255,119 +207,67 @@ final class KeyboardInputController: UIInputViewController {
             preeditBefore = rimeContext.preedit
             handled = rimeContext.processKey(XK_Return)
         case .selectCandidate(let index):
-            resetDoubleSpaceState()
+            doubleSpaceTracker.reset()
             rimeContext.selectCandidate(at: index)
             handled = true
-        case .toggleLanguage:
-            resetDoubleSpaceState()
-            // ascii_mode 选项由 KeyboardView 在 onKey 返回后写入 RIME。
-            commitPendingComposition()
+        case .languageChanged(let language):
+            doubleSpaceTracker.reset()
+            if !rimeContext.preedit.isEmpty {
+                markedText.finishComposition(from: rimeContext, to: textDocumentProxy)
+                session.hasInputText = true
+            }
+            rimeContext.setAsciiMode(language == .english)
             return
-        default:
-            resetDoubleSpaceState()
-            break
         }
 
-        if handled {
-            syncText()
+        if handled, markedText.sync(from: rimeContext, to: textDocumentProxy) {
+            session.hasInputText = true
         }
 
-        // Return 回退：如果 RIME 没有产生 commit 且 preedit 仍保留，直接把原始输入上屏。
-        if case .return = action,
+        if case .return = command,
            !preeditBefore.isEmpty,
            rimeContext.preedit == preeditBefore {
-            commitRawPreedit(preeditBefore)
+            markedText.commit(preeditBefore, to: textDocumentProxy)
+            session.hasInputText = true
+            rimeContext.reset()
         }
     }
 
-    private func startManualSync() {
-        guard hasFullAccess, rimeContext.preedit.isEmpty else { return }
-        resetDoubleSpaceState()
-        inputState.sync.start()
-    }
-
-    private func commitPendingComposition() {
-        guard !rimeContext.preedit.isEmpty else { return }
-        MarkedTextWriter.finishComposition(from: rimeContext,
-                                          replacingMarkedText: !displayedPreedit.isEmpty, to: textDocumentProxy)
-        inputState.hasInputText = true
-        displayedPreedit = ""
-    }
-
-    private func commitRawPreedit(_ text: String) {
-        commitReplacingMarkedText(text)
-        rimeContext.reset()
-        displayedPreedit = ""
-    }
-
-    private func handleDoubleSpaceAsPeriod(_ periodText: String) -> Bool {
-        guard doubleSpaceTracker.isDoubleTap() else { return false }
-        if doubleSpaceTracker.lastTapInsertedLiteralSpace {
+    private func insertSpace(period: String) {
+        if doubleSpaceTracker.consumeDoubleTap() {
             textDocumentProxy.deleteBackward()
+            insertToProxy(period)
+        } else {
+            insertToProxy(" ")
+            doubleSpaceTracker.recordTap()
         }
-        insertToProxy(periodText)
-        doubleSpaceTracker.reset()
-        return true
     }
 
     private func insertToProxy(_ text: String) {
         textDocumentProxy.insertText(text)
-        inputState.hasInputText = true
-    }
-
-    private func commitReplacingMarkedText(_ text: String) {
-        MarkedTextWriter.commit(text, replacingMarkedText: !displayedPreedit.isEmpty, to: textDocumentProxy)
-        inputState.hasInputText = true
-    }
-
-    private func resetDoubleSpaceState() {
-        doubleSpaceTracker.reset()
-    }
-
-    /// 清空 marked text 后再 unmark；直接 unmark 会提交最后一个字母。
-    private func syncText() {
-        if let commit = rimeContext.pollCommit(), !commit.isEmpty {
-            commitReplacingMarkedText(commit)
-            displayedPreedit = ""
-        }
-
-        let preedit = rimeContext.preedit
-        if preedit != displayedPreedit {
-            if preedit.isEmpty {
-                textDocumentProxy.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
-                textDocumentProxy.unmarkText()
-            } else {
-                let end = preedit.utf16.count
-                textDocumentProxy.setMarkedText(preedit, selectedRange: NSRange(location: end, length: 0))
-            }
-            displayedPreedit = preedit
-        }
+        session.hasInputText = true
     }
 }
 
-/// 只有两次字面空格才参与双击句号；候选提交必须复位计时。
 private struct DoubleSpaceTracker {
-    var lastTap = Date.distantPast
-    var lastTapInsertedLiteralSpace = false
-    let interval: TimeInterval
+    private var lastTap = Date.distantPast
+    private let interval: TimeInterval
 
-    func isDoubleTap(_ now: Date = Date()) -> Bool {
-        now.timeIntervalSince(lastTap) < interval
+    init(interval: TimeInterval) {
+        self.interval = interval
     }
 
-    mutating func markLiteralSpaceInserted(_ now: Date = Date()) {
+    mutating func consumeDoubleTap(_ now: Date = Date()) -> Bool {
+        guard now.timeIntervalSince(lastTap) < interval else { return false }
+        lastTap = .distantPast
+        return true
+    }
+
+    mutating func recordTap(_ now: Date = Date()) {
         lastTap = now
-        lastTapInsertedLiteralSpace = true
     }
 
     mutating func reset() {
         lastTap = .distantPast
-        lastTapInsertedLiteralSpace = false
-    }
-}
-
-extension KeyboardInputController: UIPopoverPresentationControllerDelegate {
-    func adaptivePresentationStyle(for controller: UIPresentationController) -> UIModalPresentationStyle {
-        .none
     }
 }

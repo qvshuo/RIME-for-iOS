@@ -29,18 +29,23 @@ for info, identifier in [(main, "art.anjing.rimeios"), (keyboard, "art.anjing.ri
 if any(app.rglob("_CodeSignature")) or any(app.rglob("embedded.mobileprovision")):
     sys.exit("Expected an unsigned build")
 
-output = Path(sys.argv[3]).resolve() if sys.argv[3] else root / f"build/RIME-for-iOS-{version}-unsigned.ipa"
+output = Path(sys.argv[3]).resolve() if sys.argv[3] else root / f"build/RIME-for-iOS-{version}-{main['CFBundleVersion']}-unsigned.ipa"
 output.parent.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix=".ipa-", dir=output.parent) as stage:
     stage = Path(stage)
     payload = stage / "Payload"
     payload.mkdir()
     shutil.copytree(app, payload / app.name, symlinks=True)
+    staged_app = payload / app.name
+    forbidden = (".dict.yaml", ".schema.yaml", ".table.bin", ".prism.bin", ".reverse.bin", ".gram", ".ocd2")
+    if any(item.name in ("SharedSupport", "ManagementIdentity.key") or item.name.endswith(forbidden) for item in staged_app.rglob("*")):
+        sys.exit("The IPA must not contain dictionaries, deployed data, or a management key")
     archive = stage / "package.ipa"
     subprocess.run(["zip", "-rqy", "-X", str(archive), "Payload"], cwd=stage, check=True)
     with zipfile.ZipFile(archive) as package:
         if package.testzip() is not None:
             sys.exit("IPA integrity check failed")
+    archive.chmod(0o600)
     os.replace(archive, output)
 print(f"Packaged {version} ({main['CFBundleVersion']}): {output}")
 PYCODE

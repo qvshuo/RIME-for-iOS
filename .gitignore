@@ -6,9 +6,6 @@ build/
 .build-host/
 DerivedData/
 
-# prebuilt rime data IS committed (needed to run without deploy)
-!Resources/SharedSupport/build/
-
 # Xcode user state
 xcuserdata/
 *.xcuserstate

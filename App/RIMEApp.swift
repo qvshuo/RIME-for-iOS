@@ -4,7 +4,7 @@ import SwiftUI
 struct RIMEApp: App {
     var body: some Scene {
         WindowGroup {
-            SetupView()
+            NavigationStack { SetupView() }
         }
     }
 }

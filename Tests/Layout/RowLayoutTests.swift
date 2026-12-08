@@ -1,12 +1,11 @@
 import Testing
 import UIKit
-import KeyboardModels
 @testable import KeyboardUI
 
 struct RowLayoutTests {
     private func key(
         _ label: String,
-        _ action: KeyAction,
+        _ action: KeyCapAction,
         width: CGFloat = 1.0,
         fixed: CGFloat? = nil
     ) -> KeyDescriptor {
@@ -20,7 +19,7 @@ struct RowLayoutTests {
         minSpaceWidth: CGFloat = 90,
         returnLabelWidth: CGFloat = 0
     ) -> RowLayout {
-        RowLayoutMath.layout(RowLayoutParameters(
+        RowLayoutMath.layout(
             keys: keys,
             totalWidth: totalWidth,
             sideInset: sideInset,
@@ -30,12 +29,25 @@ struct RowLayoutTests {
             keyHeight: 45,
             minSpaceWidth: minSpaceWidth,
             returnLabelWidth: returnLabelWidth
-        ))
+        )
     }
 
     private func fills(_ result: RowLayout, gridWidth: CGFloat) -> Bool {
         let total = result.widths.reduce(0, +) + result.gaps.reduce(0, +) + result.sideInset * 2
         return abs(total - gridWidth) < 0.01
+    }
+
+    @Test("所有静态布局行均保持宽度守恒")
+    func staticLayoutsFillGridWidth() {
+        for layoutType in KeyboardLayout.allCases {
+            for language in [InputLanguage.chinese, .english] {
+                let descriptor = KeyboardLayouts.descriptor(for: layoutType, language: language)
+                for row in descriptor.rows {
+                    let result = layout(row.keys, totalWidth: 393, sideInset: row.leadingPadding)
+                    #expect(fills(result, gridWidth: 379))
+                }
+            }
+        }
     }
 
     @Test("底行：固定宽键 + 空格吸余量 + 回车 1.5×方形")
@@ -47,7 +59,6 @@ struct RowLayoutTests {
             key("⏎", .return, width: 1.5),
         ]
         let result = layout(keys, totalWidth: 393, returnLabelWidth: 40)
-        // gridWidth = 379；空格 = 379 − 3×6 − 67.5 − 45 − 67.5 = 181
         #expect(result.widths == [67.5, 181, 45, 67.5])
         #expect(result.gaps == [6, 6, 6])
         #expect(result.sideInset == 0)
@@ -63,7 +74,6 @@ struct RowLayoutTests {
             key("⏎", .return, width: 1.5),
         ]
         let result = layout(keys, totalWidth: 393, returnLabelWidth: 200)
-        // maxReturn = 379 − 18 − 112.5 − 90 = 158.5
         #expect(abs(result.widths[1] - 90) < 0.01)
         #expect(abs(result.widths[3] - 158.5) < 0.01)
         #expect(result.widths[0] == 67.5)
@@ -74,16 +84,15 @@ struct RowLayoutTests {
     @Test("字母页第三行：z 对齐 s、m 对齐 k，⇧/⌫ 贴边")
     func shiftRowAlignsZM() {
         let letters = ["z", "x", "c", "v", "b", "n", "m"].map { key($0, .character($0)) }
-        let keys = [key("⇧", .shift, fixed: 45)] + letters + [key("⌫", .backspace, fixed: 45)]
+        let keys = [key("⇧", .shift, fixed: 48)] + letters + [key("⌫", .backspace, fixed: 48)]
         let result = layout(keys, totalWidth: 393)
 
         let gridWidth: CGFloat = 379
-        let letter: CGFloat = (gridWidth - 9 * 6) / 10 // 32.5
-        // g = (gridWidth − 2×45 − 7L − 6×6)/2 = 1.5L − 36
-        let gap = (gridWidth - 2 * 45 - 7 * letter - 6 * 6) / 2
+        let letter: CGFloat = (gridWidth - 9 * 6) / 10
+        let gap = (gridWidth - 2 * 48 - 7 * letter - 6 * 6) / 2
 
-        #expect(result.widths[0] == 45)
-        #expect(result.widths[8] == 45)
+        #expect(result.widths[0] == 48)
+        #expect(result.widths[8] == 48)
         for i in 1...7 {
             #expect(result.widths[i] == letter)
         }
@@ -95,7 +104,6 @@ struct RowLayoutTests {
         #expect(result.sideInset == 0)
         #expect(fills(result, gridWidth: gridWidth))
 
-        // 对齐：z.x == s.x、m.x == k.x（第一行 9 字母居中，行首留白 (L+6)/2）
         let row1Padding = (letter + 6) / 2
         let sX = row1Padding + letter + 6
         let zX = result.widths[0] + result.gaps[0]
@@ -106,23 +114,22 @@ struct RowLayoutTests {
         #expect(abs(mX - kX) < 0.01)
     }
 
-    @Test("数字/符号页第三行：切换/退格方形，中间键弹性分摊")
+    @Test("数字/符号页第三行：切换/退格定宽，中间键弹性分摊")
     func toggleRowSpecialsSquareMiddleFlex() {
         let keys = [
-            key("#+=", .symbols, fixed: 45),
+            key("#+=", .symbols, fixed: 48),
             key("。", .character("。")),
             key("，", .character("，")),
             key("、", .character("、")),
             key("？", .character("？")),
             key("！", .character("！")),
             key(".", .character(".")),
-            key("⌫", .backspace, fixed: 45),
+            key("⌫", .backspace, fixed: 48),
         ]
         let result = layout(keys, totalWidth: 393)
-        // 中间键 = (379 − 90 − 7×6)/6 = 247/6
-        #expect(result.widths[0] == 45)
-        #expect(result.widths[7] == 45)
-        #expect(abs(result.widths[1] - 247.0 / 6) < 0.01)
+        #expect(result.widths[0] == 48)
+        #expect(result.widths[7] == 48)
+        #expect(abs(result.widths[1] - 241.0 / 6) < 0.01)
         for i in 1...6 {
             #expect(abs(result.widths[i] - result.widths[1]) < 0.01)
         }
@@ -174,5 +181,4 @@ struct RowLayoutTests {
         #expect(abs(result.widths[1] - keyUnit / 2) < 0.01)
         #expect(fills(result, gridWidth: 379))
     }
-
 }

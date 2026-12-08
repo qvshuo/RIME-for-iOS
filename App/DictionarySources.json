@@ -1,0 +1,12 @@
+{
+  "url": "https://raw.githubusercontent.com/qvshuo/RIME-for-iOS/eed4795abac18d754c41ddd8a6aa1b6d3ccb8c05/Resources/SharedSupport/",
+  "files": {
+    "default.yaml": "74fd0519a7204a4e55a46d368f565ae5947ccc68bacaf714ec5154f6e8e3a867",
+    "essay.txt": "3d11a425aa14a47f536812bc60021138bf6aacbe7da69fc0c4fb04f85811173e",
+    "luna_pinyin.dict.yaml": "75bcf6eb3ff62b129882ed89cc22b2d80a5347aa72bcfa2ccc839bac298e7314",
+    "luna_pinyin.schema.yaml": "668b4d4957e4cc8f9cea32ed3f08f0ecf4a7be8cdba058700507487bd96dd5c7",
+    "luna_pinyin_simp.schema.yaml": "403cf4c6abffe5fc6c1cec072b0142304ccd9ff032fef0cfffcc020ef2eb06ee",
+    "pinyin.yaml": "caa220b05172bf35775db07fed6ead7719c742e6139232d9797040dbe65f746c",
+    "symbols.yaml": "e4cda5663039e284ce62d7febe207bf6b788df6a9705ca174fabd7f8c140ed30"
+  }
+}

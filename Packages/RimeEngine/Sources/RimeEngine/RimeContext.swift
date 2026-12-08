@@ -1,10 +1,8 @@
 import Foundation
 import Observation
-import KeyboardModels
 import Synchronization
 @preconcurrency import RimeEngineC
 
-/// 引擎操作持锁串行执行，UI 状态仅在主线程发布；不在扩展内部署。
 @Observable
 public final class RimeContext: @unchecked Sendable {
     public static let shared = RimeContext()
@@ -15,7 +13,7 @@ public final class RimeContext: @unchecked Sendable {
 
     let contextRevision = Mutex<UInt64>(0)
     @ObservationIgnored var isSetup = false
-    @ObservationIgnored var isStarting = false
+    @MainActor @ObservationIgnored var startup: Task<Void, Never>?
     @ObservationIgnored var isReady = false
     @ObservationIgnored var session: RimeSessionId = 0
     @ObservationIgnored var literalComposition: String?
@@ -23,19 +21,18 @@ public final class RimeContext: @unchecked Sendable {
 
     let candidateBatchSize = 77
 
-    public internal(set) var candidates: [Candidate] = []
+    public internal(set) var candidates: [String] = []
     public internal(set) var preedit: String = ""
+    public internal(set) var hasPreedit = false
     public internal(set) var highlightedCandidateIndex: Int = 0
-    /// commit 只能经 pollCommit 消费；缓冲不参与 UI Observation。
     @ObservationIgnored public internal(set) var commitText: String = ""
 
-    let logURL = RimePaths.logDirectory?.appendingPathComponent("engine.log")
+    let logURL = RimePaths.logDirectory.appendingPathComponent("engine.log")
 
     public func claimSession(_ owner: UUID) {
         sessionOwner.withLock { $0 = owner }
     }
 
-    /// 旧控制器的排队清理不能销毁新控制器接管的会话。
     public func releaseSession(_ owner: UUID) {
         sessionOwner.withLock { current in
             guard current == owner else { return }
@@ -44,18 +41,38 @@ public final class RimeContext: @unchecked Sendable {
         }
     }
 
+    public func log(_ message: String) {
+        let line = "[\(Date.now.ISO8601Format())] \(message)"
+        line.withCString { str in
+            fputs(str, stderr)
+            fputs("\n", stderr)
+        }
+    }
+
+    public func exportLogURL() -> URL {
+        logURL
+    }
+
+    public func redirectStderrToLogFile() {
+        EngineLogCapture.shared.start(at: logURL)
+    }
+
     private init() {}
 }
 
 extension RimeContext {
     public enum RimeError: Error, LocalizedError {
-        case missingDirectory
+        case missingDictionary
         case syncFailed
+        case dictionaryInUse
+        case dictionaryLoadFailed
 
         public var errorDescription: String? {
             switch self {
-            case .missingDirectory: return "无法定位 RIME 数据目录"
-            case .syncFailed: return "同步失败"
+            case .missingDictionary: return "词库尚未安装。"
+            case .syncFailed: return "词库合并失败。"
+            case .dictionaryInUse: return "请先完成当前输入，再更新词库。"
+            case .dictionaryLoadFailed: return "无法加载新词库。"
             }
         }
     }

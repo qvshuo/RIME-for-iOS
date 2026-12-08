@@ -2,38 +2,37 @@ import SwiftUI
 import UIKit
 
 public struct Theme {
-    public var panelBackground: Color { Color(uiColor: .secondarySystemGroupedBackground) }
-
     public let keyBackground: Color
-    public let specialKeyBackground: Color
     public let pressedKeyBackground: Color
     public let keyForeground: Color
-    public let specialKeyForeground: Color
-    /// 气泡必须不透明，避免键缝透出。
     public let previewBubbleBackground: Color
-    public let keyCornerRadius: CGFloat
-    public let keyHeight: CGFloat
-    public let keySpacing: CGFloat
-    public let rowSpacing: CGFloat
-    public let keyboardPadding: EdgeInsets
-    public let candidateBarHeight: CGFloat
     public let candidateSelectionFill: Color
-    public let chevronWidth: CGFloat
-    public let candidateCellHeight: CGFloat
-    public let candidateSelectionHeight: CGFloat
-    public let candidateSelectionHPadding: CGFloat
-    public let candidateSelectionCornerRadius: CGFloat
-    /// 字号须与 candidateFont 一致，否则测量和实际排版不符。
-    public let candidateCellFontSize: CGFloat
-    public let specialKeyFontSize: CGFloat
-    public let previewBubbleSide: CGFloat
-    public let previewBubbleCornerRadius: CGFloat
-    public let previewBubbleOffsetY: CGFloat
-    public let previewFontSize: CGFloat
-    public let iconFontSize: CGFloat
-    public let chevronIconFontSize: CGFloat
-    public let font: Font
-    public let candidateFont: Font
+    public let candidateDivider: Color
+
+    public let keyCornerRadius: CGFloat = 8.5
+    public let keyHeight: CGFloat = 45
+    public let keySpacing: CGFloat = 6
+    public let rowSpacing: CGFloat = 11
+    public let keyboardPadding = EdgeInsets(top: 8, leading: 7, bottom: 5, trailing: 7)
+    public let candidateBarHeight: CGFloat = 40
+    public let chevronWidth: CGFloat = 46
+    public let candidateDividerHeight: CGFloat = 34
+    public let candidateCellHeight: CGFloat = 32
+    public let candidateSelectionHeight: CGFloat = 34
+    public let candidateSelectionHPadding: CGFloat = 8
+    public let candidateSelectionCornerRadius: CGFloat = 9
+    static let candidateHorizontalPadding: CGFloat = 10
+    public let candidateCellFontSize: CGFloat = 19
+    public let specialKeyFontSize: CGFloat = 17
+    public let previewBubbleWidth: CGFloat = 54
+    public let previewBubbleHeight: CGFloat = 56
+    public let previewBubbleCornerRadius: CGFloat = 14
+    public let previewBubbleOffsetY: CGFloat = -50
+    public let previewFontSize: CGFloat = 34
+    public let iconFontSize: CGFloat = 19
+    public let chevronIconFontSize: CGFloat = 18
+    public let font: Font = .system(size: 25)
+    public var candidateFont: Font { .system(size: candidateCellFontSize) }
 
     public var totalHeight: CGFloat {
         candidateBarHeight
@@ -45,115 +44,21 @@ public struct Theme {
 
     public nonisolated(unsafe) static let light = Theme(
         keyBackground: Color(hex: 0xFFFFFF),
-        specialKeyBackground: Color(hex: 0xFFFFFF),
-        pressedKeyBackground: Color(hex: 0xF0F1F3),
-        keyForeground: Color(hex: 0x171717),
-        specialKeyForeground: Color(hex: 0x171717),
+        pressedKeyBackground: Color(hex: 0xE6E8EC),
+        keyForeground: Color(hex: 0x000000),
         previewBubbleBackground: Color(hex: 0xFFFFFF),
-        candidateSelectionFill: Color(hex: 0xF6F8F9),
-        geometry: base
+        candidateSelectionFill: Color(hex: 0xFFFFFF),
+        candidateDivider: Color.black.opacity(0.16)
     )
 
     public nonisolated(unsafe) static let dark = Theme(
-        // 按系统深色背板反解叠加透明度，保持预定对比。
         keyBackground: Theme.overlay(target: 0x585858),
-        specialKeyBackground: Theme.overlay(base: 0x858585, target: 0x3A3A3A),
-        pressedKeyBackground: Theme.overlay(target: 0x6B6B6B),
+        pressedKeyBackground: Theme.overlay(target: 0x6E6E6E),
         keyForeground: Color(hex: 0xFFFFFF),
-        specialKeyForeground: Color(hex: 0xFFFFFF),
         previewBubbleBackground: Color(hex: 0x585858),
         candidateSelectionFill: Theme.overlay(target: 0x5A5A5A),
-        geometry: base
+        candidateDivider: Color.white.opacity(0.18)
     )
-
-    // 深浅主题共用几何与字体，避免键位随外观变化。
-    private static let base = ThemeGeometry(
-        keyCornerRadius: 8,
-        keyHeight: 45,
-        keySpacing: 6,
-        rowSpacing: 11,
-        keyboardPadding: EdgeInsets(top: 8, leading: 7, bottom: 5, trailing: 7),
-        candidateBarHeight: 40,
-        chevronWidth: 38,
-        candidateCellHeight: 32,
-        candidateSelectionHeight: 34,
-        candidateSelectionHPadding: 6,
-        candidateSelectionCornerRadius: 9,
-        candidateCellFontSize: 19,
-        specialKeyFontSize: 17,
-        previewBubbleSide: 48,
-        previewBubbleCornerRadius: 10,
-        previewBubbleOffsetY: -47,
-        previewFontSize: 30,
-        iconFontSize: 21,
-        chevronIconFontSize: 15,
-        font: .system(size: 24, weight: .regular),
-        candidateFont: .system(size: 19, weight: .regular)
-    )
-
-    private init(
-        keyBackground: Color,
-        specialKeyBackground: Color,
-        pressedKeyBackground: Color,
-        keyForeground: Color,
-        specialKeyForeground: Color,
-        previewBubbleBackground: Color,
-        candidateSelectionFill: Color,
-        geometry: ThemeGeometry
-    ) {
-        self.keyBackground = keyBackground
-        self.specialKeyBackground = specialKeyBackground
-        self.pressedKeyBackground = pressedKeyBackground
-        self.keyForeground = keyForeground
-        self.specialKeyForeground = specialKeyForeground
-        self.previewBubbleBackground = previewBubbleBackground
-        self.candidateSelectionFill = candidateSelectionFill
-        self.keyCornerRadius = geometry.keyCornerRadius
-        self.keyHeight = geometry.keyHeight
-        self.keySpacing = geometry.keySpacing
-        self.rowSpacing = geometry.rowSpacing
-        self.keyboardPadding = geometry.keyboardPadding
-        self.candidateBarHeight = geometry.candidateBarHeight
-        self.chevronWidth = geometry.chevronWidth
-        self.candidateCellHeight = geometry.candidateCellHeight
-        self.candidateSelectionHeight = geometry.candidateSelectionHeight
-        self.candidateSelectionHPadding = geometry.candidateSelectionHPadding
-        self.candidateSelectionCornerRadius = geometry.candidateSelectionCornerRadius
-        self.candidateCellFontSize = geometry.candidateCellFontSize
-        self.specialKeyFontSize = geometry.specialKeyFontSize
-        self.previewBubbleSide = geometry.previewBubbleSide
-        self.previewBubbleCornerRadius = geometry.previewBubbleCornerRadius
-        self.previewBubbleOffsetY = geometry.previewBubbleOffsetY
-        self.previewFontSize = geometry.previewFontSize
-        self.iconFontSize = geometry.iconFontSize
-        self.chevronIconFontSize = geometry.chevronIconFontSize
-        self.font = geometry.font
-        self.candidateFont = geometry.candidateFont
-    }
-}
-
-private struct ThemeGeometry {
-    let keyCornerRadius: CGFloat
-    let keyHeight: CGFloat
-    let keySpacing: CGFloat
-    let rowSpacing: CGFloat
-    let keyboardPadding: EdgeInsets
-    let candidateBarHeight: CGFloat
-    let chevronWidth: CGFloat
-    let candidateCellHeight: CGFloat
-    let candidateSelectionHeight: CGFloat
-    let candidateSelectionHPadding: CGFloat
-    let candidateSelectionCornerRadius: CGFloat
-    let candidateCellFontSize: CGFloat
-    let specialKeyFontSize: CGFloat
-    let previewBubbleSide: CGFloat
-    let previewBubbleCornerRadius: CGFloat
-    let previewBubbleOffsetY: CGFloat
-    let previewFontSize: CGFloat
-    let iconFontSize: CGFloat
-    let chevronIconFontSize: CGFloat
-    let font: Font
-    let candidateFont: Font
 }
 
 public extension View {
@@ -170,21 +75,31 @@ public extension View {
     }
 
     func floatingShadow() -> some View {
-        shadow(color: Color.black.opacity(0.2), radius: 2, y: 1)
+        shadow(color: Color.black.opacity(0.16), radius: 6, y: 2)
     }
 }
 
 public extension Theme {
     static let confirmKeyColor = Color(hex: 0x007AFF)
+    nonisolated static let darkBackdrop: CGFloat = 43 / 255
+
+    nonisolated static func overlayAlpha(base: UInt32, target: UInt32) -> CGFloat {
+        let backdrop = darkBackdrop
+        let baseLevel = CGFloat((base >> 8) & 0xFF) / 255
+        let targetLevel = CGFloat((target >> 8) & 0xFF) / 255
+        guard baseLevel != backdrop else { return 0 }
+        return max(0, min(1, (targetLevel - backdrop) / (baseLevel - backdrop)))
+    }
+
+    nonisolated static func overlay(base: UInt32 = 0xFFFFFF, target: UInt32) -> Color {
+        Color(hex: base).opacity(overlayAlpha(base: base, target: target))
+    }
 
     func fillColor(style: KeyStyle, isPressed: Bool) -> Color {
+        if isPressed { return pressedKeyBackground }
         switch style {
-        case .confirm:
-            return isPressed ? pressedKeyBackground : Theme.confirmKeyColor
-        case .special:
-            return isPressed ? pressedKeyBackground : specialKeyBackground
-        case .normal:
-            return isPressed ? pressedKeyBackground : keyBackground
+        case .confirm: return Theme.confirmKeyColor
+        case .normal: return keyBackground
         }
     }
 }

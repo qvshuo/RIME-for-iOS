@@ -5,10 +5,10 @@ import UIKit
 struct CandidateGridLayoutTests {
     private let font = UIFont.systemFont(ofSize: 18)
 
-    @Test("候选自然宽度换行且保留全部索引，首行为箭头让位")
+    @Test("候选自然宽度换行且保留全部索引")
     func wrappingAndIndices() {
-        for (width, firstWidth, expected) in [(CGFloat(1000), CGFloat(1000), [5]), (200, 200, [4, 1]), (200, 50, [1, 4]), (50, 50, [1, 1, 1, 1, 1])] {
-            let rows = CandidateGridLayout.rowCounts(candidateTexts: Array(repeating: "a", count: 5), in: width, minCellWidth: 50, firstRowWidth: firstWidth, font: font)
+        for (width, expected) in [(CGFloat(1000), [5]), (200, [4, 1]), (50, [1, 1, 1, 1, 1])] {
+            let rows = CandidateGridLayout.rowCounts(candidateTexts: Array(repeating: "a", count: 5), in: width, minCellWidth: 50, font: font)
             #expect(rows == expected)
             let starts = CandidateGridLayout.rowStartIndices(for: rows)
             #expect(starts.first == 0 && starts.last == 5 && starts.count == rows.count + 1)
@@ -25,10 +25,12 @@ struct CandidateGridLayoutTests {
         let small = UIFont.systemFont(ofSize: 12)
         let large = UIFont.systemFont(ofSize: 24)
         let bold = UIFont.systemFont(ofSize: 24, weight: .bold)
-        #expect(CandidateGridLayout.textWidth(text, font: large) > CandidateGridLayout.textWidth(text, font: small) * 1.9)
-        for font in [large, bold] {
-            let actual = (text as NSString).size(withAttributes: [.font: font]).width
-            #expect(abs(CandidateGridLayout.textWidth(text, font: font) - actual) < 0.01)
+        for font in [small, large, bold, small] {
+            let itemWidth = (text as NSString).size(withAttributes: [.font: font]).width + 20
+            for (width, expected) in [(2 * itemWidth - 1, [1, 1]), (2 * itemWidth, [2])] {
+                #expect(CandidateGridLayout.rowCounts(candidateTexts: [text, text], in: width,
+                                                      minCellWidth: 0, font: font) == expected)
+            }
         }
     }
 
@@ -43,13 +45,13 @@ struct CandidateGridLayoutTests {
     @Test("仅首行含选中候选时使用选中行高")
     func firstRowAlignment() {
         for (highlight, inset) in [(0, CGFloat(7)), (1, 8), (-1, 8)] {
-            let result = measure(["a", "b"], highlighted: highlight, width: 74)
+            let result = measure(["a", "b"], highlighted: highlight, width: 40)
             #expect(result.rows == [1, 1])
             #expect(result.topInset == inset)
         }
     }
 
     private func measure(_ texts: [String], highlighted: Int, width: CGFloat) -> CandidateGridLayout.Metrics {
-        CandidateGridLayout.measure(candidateTexts: texts, highlightedIndex: highlighted, in: width, chevronWidth: 34, font: font, barHeight: 48, selectionHeight: 34, cellHeight: 32)
+        CandidateGridLayout.measure(candidateTexts: texts, highlightedIndex: highlighted, in: width, font: font, barHeight: 48, selectionHeight: 34, cellHeight: 32)
     }
 }

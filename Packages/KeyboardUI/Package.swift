@@ -15,21 +15,14 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../RimeEngine"),
-        .package(path: "../KeyboardModels"),
-        .package(path: "../RimeSync"),
     ],
     targets: [
         .target(
             name: "KeyboardUI",
             dependencies: [
                 .product(name: "RimeEngine", package: "RimeEngine"),
-                .product(name: "KeyboardModels", package: "KeyboardModels"),
-                .product(name: "RimeSync", package: "RimeSync"),
             ],
-            path: "Sources/KeyboardUI",
-            resources: [
-                .process("Resources")
-            ]
+            path: "Sources/KeyboardUI"
         ),
     ]
 )

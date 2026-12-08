@@ -1,61 +1,64 @@
 import Foundation
 
-/// 无 App Group 时使用各进程私有目录，主应用与扩展无法共享数据。
 public enum RimePaths {
-    public static let appGroupID = "group.art.anjing.rimeios"
+    public static let dictionaryDirectory = URL.applicationSupportDirectory
+        .appendingPathComponent("RIMEForiOS/Dictionary", isDirectory: true)
 
-    public static var appGroupContainer: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)
+    public static let preparedDictionaryDirectory = URL.applicationSupportDirectory
+        .appendingPathComponent("RIMEForiOS/PreparedDictionary", isDirectory: true)
+
+    public static let dictionaryCommitFile = "dictionary-commit"
+
+    public static func dictionaryCommit(at directory: URL) -> String? {
+        try? String(contentsOf: directory.appendingPathComponent(dictionaryCommitFile), encoding: .utf8)
     }
 
-    /// 扩展的 Bundle.main 是 .appex，需回溯宿主应用读取 SharedSupport。
     public static var sharedSupportDirectory: URL? {
-        var candidates: [Bundle] = [Bundle.main]
-        if let main = Bundle.main.resourceURL {
-            let appBundle = main.deletingLastPathComponent().deletingLastPathComponent()
-            if let bundle = Bundle(url: appBundle) {
-                candidates.append(bundle)
-            }
-        }
-        if let execPath = Bundle.main.executableURL {
-            let appex = execPath.deletingLastPathComponent()
-            let hostApp = appex.deletingLastPathComponent().deletingLastPathComponent()
-            if let bundle = Bundle(url: hostApp) {
-                candidates.append(bundle)
-            }
-        }
-        for bundle in candidates {
-            if let url = bundle.url(forResource: "SharedSupport", withExtension: nil) {
-                return url
-            }
-        }
-        return nil
+        isDictionaryReady(at: dictionaryDirectory) ? dictionaryDirectory : nil
     }
 
-    public static var userDataDirectory: URL? {
-        if let group = appGroupContainer {
-            return group.appendingPathComponent("Rime", isDirectory: true)
+    public static func isDictionaryReady(at directory: URL) -> Bool {
+        let build = directory.appendingPathComponent("build")
+        return ["default.yaml", "luna_pinyin.schema.yaml", "luna_pinyin_extended.table.bin",
+                "luna_pinyin_extended.prism.bin", "melt_eng.table.bin"].allSatisfy {
+            FileManager.default.fileExists(atPath: build.appendingPathComponent($0).path)
         }
-        if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-            return support.appendingPathComponent("RIMEForiOS/Rime", isDirectory: true)
-        }
-        return nil
     }
 
-    public static var logDirectory: URL? {
-        let base: URL?
-        if let group = appGroupContainer {
-            base = group
-        } else {
-            base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-        }
-        guard let base else { return nil }
-        let url = base.appendingPathComponent("Logs", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
+    public static let userDataDirectory = URL.applicationSupportDirectory
+        .appendingPathComponent("RIMEForiOS/Rime", isDirectory: true)
+
+    public static let logDirectory = URL.documentsDirectory
+        .appendingPathComponent("Logs", isDirectory: true)
+
+    public static var syncDirectory: URL {
+        userDataDirectory.appendingPathComponent("sync", isDirectory: true)
+    }
+}
+
+public enum ProtectedFiles {
+    public static func excludeFromBackup(_ url: URL) throws {
+        var target = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try target.setResourceValues(values)
     }
 
-    public static var syncDirectory: URL? {
-        userDataDirectory?.appendingPathComponent("sync", isDirectory: true)
+    public static func resetExcludedDirectory(at url: URL) throws {
+        let files = FileManager.default
+        if files.fileExists(atPath: url.path) { try files.removeItem(at: url) }
+        try files.createDirectory(at: url, withIntermediateDirectories: true)
+        try excludeFromBackup(url)
+    }
+
+    public static func writeJSON<T: Encodable>(_ value: T, to url: URL,
+                                               protection: Data.WritingOptions = .completeFileProtection) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(value).write(to: url, options: [.atomic, protection])
+    }
+
+    public static func readJSON<T: Decodable>(_ type: T.Type, from url: URL) throws -> T? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try JSONDecoder().decode(type, from: Data(contentsOf: url))
     }
 }

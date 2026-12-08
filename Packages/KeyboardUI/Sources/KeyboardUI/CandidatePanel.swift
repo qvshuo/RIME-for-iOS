@@ -1,73 +1,41 @@
 import SwiftUI
-import KeyboardModels
 
-public struct CandidatePanel: View {
-    let candidates: [Candidate]
+struct CandidatePanel: View {
+    let candidates: [String]
     let highlightedIndex: Int
     let theme: Theme
-    @Binding var isExpanded: Bool
+    let onExpand: () -> Void
     let onSelect: (Int) -> Void
 
     private var barHeight: CGFloat {
         theme.candidateBarHeight + theme.keyboardPadding.top
     }
 
-    public init(
-        candidates: [Candidate],
-        highlightedIndex: Int,
-        theme: Theme,
-        isExpanded: Binding<Bool>,
-        onSelect: @escaping (Int) -> Void
-    ) {
-        self.candidates = candidates
-        self.highlightedIndex = highlightedIndex
-        self.theme = theme
-        _isExpanded = isExpanded
-        self.onSelect = onSelect
-    }
-
-    public var body: some View {
+    var body: some View {
         HStack(spacing: 0) {
-            GeometryReader { geometry in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: 0) {
-                        // 候选文本每次敲键都变，用下标做稳定身份避免整组重建。
-                        ForEach(Array(candidates.enumerated()), id: \.offset) { index, candidate in
-                            candidateButton(index: index, candidate: candidate)
-                        }
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 0) {
+                    ForEach(candidates.indices, id: \.self) { index in
+                        CandidateCellView(
+                            text: candidates[index],
+                            isHighlighted: index == highlightedIndex,
+                            theme: theme,
+                            action: { onSelect(index) }
+                        )
+                        .frame(height: barHeight, alignment: .center)
                     }
-                    .padding(.leading, theme.keyboardPadding.leading)
-                    .frame(height: geometry.size.height, alignment: .center)
                 }
-                // 系统滚动边缘效果会模糊候选文字，候选区必须保持清晰。
-                .scrollEdgeEffectHidden(true, for: .all)
+                .padding(.leading, theme.keyboardPadding.leading)
+                .padding(.trailing, 4)
+                .frame(height: barHeight)
             }
+            .scrollEdgeEffectHidden(true, for: .all)
 
             if !candidates.isEmpty {
-                expandToggle
+                CandidateChevronButton(isExpanded: false, height: barHeight, theme: theme, action: onExpand)
             }
         }
         .frame(height: barHeight)
-    }
-
-    private var expandToggle: some View {
-        CandidateChevronButton(
-            isExpanded: isExpanded,
-            height: barHeight,
-            theme: theme,
-            action: { isExpanded.toggle() }
-        )
-    }
-
-    private func candidateButton(index: Int, candidate: Candidate) -> some View {
-        let isSelected = index == highlightedIndex
-        return CandidateCellView(
-            text: candidate.text,
-            isHighlighted: isSelected,
-            theme: theme,
-            action: { onSelect(index) }
-        )
-        .frame(height: barHeight, alignment: .center)
     }
 }
 
@@ -82,7 +50,7 @@ struct CandidateCellView: View {
             Text(text)
                 .font(theme.candidateFont)
                 .foregroundStyle(.primary)
-                .padding(.horizontal, isHighlighted ? theme.candidateSelectionHPadding : 10)
+                .padding(.horizontal, isHighlighted ? theme.candidateSelectionHPadding : Theme.candidateHorizontalPadding)
                 .frame(height: isHighlighted ? theme.candidateSelectionHeight : theme.candidateCellHeight)
                 .background {
                     if isHighlighted {
@@ -92,6 +60,7 @@ struct CandidateCellView: View {
                 }
         }
         .buttonStyle(CandidateFeedbackButtonStyle())
+        .accessibilityAddTraits(isHighlighted ? .isSelected : [])
         .accessibilityLabel(text)
         .accessibilityHint("上屏")
     }
@@ -106,12 +75,17 @@ struct CandidateChevronButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                .font(.system(size: theme.chevronIconFontSize, weight: .medium))
-                .foregroundStyle(Color(hex: 0x4D5650))
+                .font(.system(size: theme.chevronIconFontSize, weight: .regular))
+                .foregroundStyle(theme.keyForeground)
                 .frame(width: theme.chevronWidth, height: height)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(theme.candidateDivider)
+                .frame(width: 0.5, height: theme.candidateDividerHeight)
+        }
         .accessibilityLabel(isExpanded ? "收起候选" : "展开候选")
     }
 }

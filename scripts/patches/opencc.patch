@@ -1,0 +1,27 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ae5573c..4671c87 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -370,7 +370,9 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/doc/CMakeLists.txt")
+ elseif(BUILD_DOCUMENTATION)
+   message(FATAL_ERROR "BUILD_DOCUMENTATION requires the doc source directory.")
+ endif()
+-add_subdirectory(data)
++if(NOT CMAKE_CROSSCOMPILING)
++  add_subdirectory(data)
++endif()
+ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/plugins/CMakeLists.txt")
+   add_subdirectory(plugins)
+ elseif(BUILD_OPENCC_JIEBA_PLUGIN)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 0cf4f3f..992b272 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -263,4 +263,6 @@ endif()
+ 
+ # Subdir
+ 
+-add_subdirectory(tools)
++if(NOT CMAKE_CROSSCOMPILING)
++  add_subdirectory(tools)
++endif()

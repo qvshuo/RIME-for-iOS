@@ -1,52 +1,59 @@
 import SwiftUI
-import KeyboardModels
+
+public enum KeyEdge: Sendable {
+    case leading
+    case middle
+    case trailing
+}
 
 public struct Key: View {
     let descriptor: KeyDescriptor
     let theme: Theme
     let shiftState: ShiftState
-    let action: (KeyAction) -> Void
+    let edge: KeyEdge
+    let action: (KeyCapAction) -> Void
 
     @State private var isPressed = false
     @State private var repeater: KeyPressRepeater?
-
-    private var isRepeatable: Bool {
-        descriptor.action.isBackspace
-    }
 
     private var previewText: String? {
         guard case .character = descriptor.action else { return nil }
         return descriptor.label
     }
 
+    private var isLowercaseLetter: Bool {
+        guard descriptor.label.count == 1, let scalar = descriptor.label.unicodeScalars.first else { return false }
+        return ("a"..."z").contains(scalar)
+    }
+
     public init(
         descriptor: KeyDescriptor,
         theme: Theme,
         shiftState: ShiftState = .lowercase,
-        action: @escaping (KeyAction) -> Void
+        edge: KeyEdge = .middle,
+        action: @escaping (KeyCapAction) -> Void
     ) {
         self.descriptor = descriptor
         self.theme = theme
         self.shiftState = shiftState
+        self.edge = edge
         self.action = action
     }
 
     public var body: some View {
         Group {
-            if isRepeatable {
+            if descriptor.action.isBackspace {
                 repeatableKeyBody
             } else {
                 Button(action: { action(descriptor.action) }) {
-                    keyLabel
-                        .transaction { $0.animation = nil }
-                        .contentTransition(.identity)
-                        .foregroundStyle(foregroundColor)
+                    styledLabel
                 }
                 .buttonStyle(
                     KeyButtonStyle(
                         theme: theme,
                         style: descriptor.style,
                         previewText: previewText,
+                        edge: edge,
                         pressed: $isPressed
                     )
                 )
@@ -55,12 +62,15 @@ public struct Key: View {
         .zIndex(isPressed ? 1 : 0)
     }
 
-    /// SwiftUI 手势中断可能不回调 onEnded，退格计时由 UIKit 触摸驱动。
-    private var repeatableKeyBody: some View {
+    private var styledLabel: some View {
         keyLabel
             .transaction { $0.animation = nil }
             .contentTransition(.identity)
             .foregroundStyle(foregroundColor)
+    }
+
+    private var repeatableKeyBody: some View {
+        styledLabel
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .keyBackground(
                 isPressed: isPressed,
@@ -68,7 +78,6 @@ public struct Key: View {
                 theme: theme
             )
             .contentShape(Rectangle())
-            // 退格连打需要短反馈，避免默认动画积累造成迟滞。
             .animation(.easeOut(duration: 0.05), value: isPressed)
             .overlay {
                 KeyTouchTracker(
@@ -76,26 +85,26 @@ public struct Key: View {
                         guard !isPressed else { return }
                         isPressed = true
                         KeyboardFeedback.play()
-                        if repeater == nil {
-                            repeater = KeyPressRepeater(
-                                fire: { action(descriptor.action) },
-                                feedback: { KeyboardFeedback.play() }
-                            )
-                        }
-                        repeater?.startPress()
+                        let activeRepeater = repeater ?? KeyPressRepeater(feedback: { KeyboardFeedback.play() })
+                        repeater = activeRepeater
+                        activeRepeater.startPress { action(descriptor.action) }
                     },
                     onRelease: {
                         isPressed = false
                         repeater?.endPress()
                     },
                     onCancel: {
-                        // 触摸被系统取消或滑离按键：停止连打并复位视觉，不产生动作。
                         isPressed = false
                         repeater?.endPress()
                     }
                 )
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("删除")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action(descriptor.action) }
             .onDisappear {
+                isPressed = false
                 repeater?.endPress()
             }
     }
@@ -105,15 +114,21 @@ public struct Key: View {
         switch descriptor.action {
         case .backspace:
             Image(systemName: "delete.left")
-                .font(.system(size: theme.iconFontSize, weight: .medium))
+                .font(.system(size: theme.iconFontSize, weight: .regular))
                 .accessibilityLabel("删除")
         case .space:
             Color.clear
                 .accessibilityLabel("空格")
         case .return:
-            Text(descriptor.label)
-                .font(.system(size: theme.specialKeyFontSize, weight: .regular))
-                .accessibilityLabel(descriptor.label == "⏎" ? "换行" : descriptor.label)
+            if descriptor.label == "⏎" {
+                Image(systemName: "return")
+                    .font(.system(size: theme.iconFontSize, weight: .regular))
+                    .accessibilityLabel("确认")
+            } else {
+                Text(descriptor.label)
+                    .font(.system(size: theme.specialKeyFontSize, weight: .regular))
+                    .accessibilityLabel(descriptor.label)
+            }
         case .numbers, .letters, .symbols:
             Text(descriptor.label)
                 .font(.system(size: theme.specialKeyFontSize, weight: .regular))
@@ -123,36 +138,28 @@ public struct Key: View {
                 .font(.system(size: theme.specialKeyFontSize, weight: .regular))
                 .accessibilityHint("切换中英文输入")
         case .shift:
-            Image(systemName: shiftImageName)
-                .font(.system(size: theme.iconFontSize, weight: shiftState == .uppercaseLocked ? .semibold : .medium))
+            Image(systemName: shiftState == .lowercase ? "shift" : "shift.fill")
+                .font(.system(size: theme.iconFontSize, weight: shiftState == .uppercaseLocked ? .medium : .regular))
                 .contentTransition(.identity)
-                .accessibilityLabel(shiftState == .lowercase ? "大写" : "小写")
-        default:
+                .accessibilityLabel(shiftAccessibilityLabel)
+        case .character:
             Text(descriptor.label)
                 .font(theme.font)
+                .offset(y: isLowercaseLetter ? -1.5 : 0)
                 .accessibilityLabel(descriptor.label)
         }
     }
 
-    private var shiftImageName: String {
+    private var shiftAccessibilityLabel: String {
         switch shiftState {
-        case .uppercaseOnce, .uppercaseLocked:
-            return "shift.fill"
-        case .lowercase:
-            return "shift"
+        case .lowercase: "大写"
+        case .uppercaseOnce: "取消大写"
+        case .uppercaseLocked: "大写锁定"
         }
     }
 
     private var foregroundColor: Color {
-        switch descriptor.style {
-        case .confirm:
-            // 按压时底色变统一按压色，前景同步换 keyForeground 避免亮底亮字。
-            return isPressed ? theme.keyForeground : .white
-        case .special:
-            return theme.specialKeyForeground
-        default:
-            return theme.keyForeground
-        }
+        descriptor.style == .confirm && !isPressed ? .white : theme.keyForeground
     }
 }
 
@@ -160,7 +167,16 @@ private struct KeyButtonStyle: ButtonStyle {
     let theme: Theme
     let style: KeyStyle
     let previewText: String?
+    let edge: KeyEdge
     let pressed: Binding<Bool>
+
+    private var previewOffsetX: CGFloat {
+        switch edge {
+        case .leading: 4
+        case .middle: 0
+        case .trailing: -4
+        }
+    }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -176,18 +192,21 @@ private struct KeyButtonStyle: ButtonStyle {
                     Text(previewText)
                         .font(.system(size: theme.previewFontSize, weight: .regular))
                         .foregroundStyle(theme.keyForeground)
-                        .frame(width: theme.previewBubbleSide, height: theme.previewBubbleSide)
+                        .frame(width: theme.previewBubbleWidth, height: theme.previewBubbleHeight)
                         .background(
                             RoundedRectangle(cornerRadius: theme.previewBubbleCornerRadius, style: .continuous)
                                 .fill(theme.previewBubbleBackground)
                         )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: theme.previewBubbleCornerRadius, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 0.5)
+                        )
                         .floatingShadow()
-                        .offset(y: theme.previewBubbleOffsetY)
+                        .offset(x: previewOffsetX, y: theme.previewBubbleOffsetY)
                         .allowsHitTesting(false)
                         .transition(.identity)
                 }
             }
-            // 按压与预览即时反馈，不继承系统按钮的渐变动画。
             .transaction { $0.animation = nil }
             .onChange(of: configuration.isPressed) { _, isPressed in
                 pressed.wrappedValue = isPressed

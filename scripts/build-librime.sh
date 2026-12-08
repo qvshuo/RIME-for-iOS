@@ -1,25 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
+[[ $# == 0 ]] || { echo "usage: $0" >&2; exit 2; }
 
-# Build librime + dependencies for iOS and create xcframeworks.
-# Both a simulator (SIMULATORARM64) and a device (OS64) slice are built so the
-# resulting .xcframework binaries work for simulator runs AND device/ipa links.
-# Usage:
-#   ./scripts/build-librime.sh                                  # sim + device
-#   PLATFORMS=SIMULATORARM64 ./scripts/build-librime.sh         # sim only
-#   PLATFORMS=OS64           ./scripts/build-librime.sh         # device only
-
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-RIME_ROOT="${RIME_ROOT:-$ROOT/../librime}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export RIME_ROOT="${RIME_ROOT:-$ROOT/../librime}"
+export DEPENDENCY_MANIFEST="${DEPENDENCY_MANIFEST:-$ROOT/Frameworks/versions.json}"
 DEPS_DIR="$RIME_ROOT/deps"
-BUILD_DIR="$ROOT/.build"
+JOBS="${JOBS:-$(sysctl -n hw.ncpu)}"
+BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/rime-ios-build.XXXXXX")"
 INSTALL_DIR="$BUILD_DIR/install"
-FRAMEWORKS_DIR="$ROOT/Frameworks"
-
-IOS_CMAKE_DIR="${IOS_CMAKE_DIR:-$BUILD_DIR/ios-cmake-4.6.0}"
-IOS_CMAKE="$IOS_CMAKE_DIR/ios.toolchain.cmake"
-PLATFORMS="${PLATFORMS:-SIMULATORARM64 OS64}"
+export FRAMEWORKS_DIR="${FRAMEWORKS_DIR:-$ROOT/Frameworks}"
 DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET:-26.0}"
+
+"$ROOT/scripts/verify-dependencies.sh" --prepare
+read -r BOOST_VERSION LUA_VERSION IOS_CMAKE_VERSION < <(python3 -c '
+import json, sys
+m = json.load(open(sys.argv[1]))
+print(m["boost"].replace(".", "_"), m["lua"], m["ios_cmake"])
+' "$DEPENDENCY_MANIFEST")
+tar -xf "$DEPS_DIR/boost_$BOOST_VERSION.tar.bz2" -C "$BUILD_DIR"
+tar -xf "$DEPS_DIR/lua-$LUA_VERSION.tar.gz" -C "$BUILD_DIR"
+export BOOST_ROOT="$BUILD_DIR/boost_$BOOST_VERSION"
+export RIME_PLUGINS="librime-lua librime-octagram"
+export RIME_LUA_SOURCE="$BUILD_DIR/lua-$LUA_VERSION/src"
+(cd "$BOOST_ROOT" && ./bootstrap.sh --with-toolset=clang --with-libraries=filesystem,regex,atomic)
+IOS_CMAKE_DIR="${IOS_CMAKE_DIR:-$ROOT/.build/ios-cmake-$IOS_CMAKE_VERSION}"
+IOS_CMAKE="$IOS_CMAKE_DIR/ios.toolchain.cmake"
 
 # 保留自定义工具链目录；默认缓存在项目内，重启后不必重新下载。
 ensure_toolchain() {
@@ -29,14 +35,12 @@ ensure_toolchain() {
   archive="$(mktemp "$BUILD_DIR/toolchain.XXXXXX")"
   trap 'rm -f "$archive"' EXIT
   curl --fail --location --retry 3 \
-    "https://github.com/leetal/ios-cmake/archive/refs/tags/4.6.0.tar.gz" -o "$archive"
+    "https://github.com/leetal/ios-cmake/archive/refs/tags/$IOS_CMAKE_VERSION.tar.gz" -o "$archive"
   tar -xzf "$archive" --strip-components=1 -C "$IOS_CMAKE_DIR"
   rm -f "$archive"
   trap - EXIT
   [[ -f "$IOS_CMAKE" ]] || { echo "error: missing $IOS_CMAKE" >&2; exit 1; }
 }
-
-export BOOST_ROOT="$DEPS_DIR/boost-1.89.0"
 
 # Configure the per-platform variables used by every build_* function.
 # Must be called once per platform at the top of a build iteration.
@@ -70,42 +74,24 @@ set_platform() {
     -DBUILD_SHARED_LIBS=OFF
   )
 
-  mkdir -p "$INSTALL_DIR/$p/include" "$FRAMEWORKS_DIR"
+  mkdir -p "$INSTALL_DIR/$p"
 }
 
 build_boost() {
   echo "=== Building Boost for $PLATFORM ==="
-  cd "$BOOST_ROOT"
-  if [[ ! -f b2 ]]; then
-    ./bootstrap.sh --with-toolset=clang --with-libraries=filesystem,regex,atomic
-  fi
-
-  # Build only the libs we need; header-only parts (incl. system since 1.82) are used directly.
-  # -a forces a rebuild: b2's incremental key does not include cxxflags, so an
-  # OS64 build would otherwise reuse the simulator build's object files.
-  ./b2 -a -q \
+  (cd "$BOOST_ROOT" && ./b2 -q -j"$JOBS" \
     --with-filesystem --with-regex --with-atomic \
-    toolset=darwin \
-    target-os=iphone \
-    architecture=arm \
-    address-model=64 \
+    toolset=darwin target-os=iphone architecture=arm address-model=64 \
     cxxflags="-arch $ARCH $MIN_FLAG=$DEPLOYMENT_TARGET -isysroot $SDK_PATH" \
-    link=static \
-    variant=release \
-    threading=multi \
-    --stagedir="stage-$PLATFORM" \
-    stage
-
-  mkdir -p "$INSTALL_DIR/$PLATFORM/lib"
-  cp "stage-$PLATFORM/lib/libboost_"*.a "$INSTALL_DIR/$PLATFORM/lib/"
-  cp -R "$BOOST_ROOT/boost" "$INSTALL_DIR/$PLATFORM/include/"
+    link=static variant=release threading=multi \
+    --build-dir="$BUILD_DIR/boost-$PLATFORM" --prefix="$INSTALL_DIR/$PLATFORM" install)
 }
 
 build_dep() {
   local name="$1"
   shift
   cmake -S "$DEPS_DIR/$name" -B "$BUILD_DIR/$name-$PLATFORM" "${CMAKE_ARGS[@]}" "$@"
-  cmake --build "$BUILD_DIR/$name-$PLATFORM" --target install -j"$(sysctl -n hw.ncpu)"
+  cmake --build "$BUILD_DIR/$name-$PLATFORM" --target install -j"$JOBS"
 }
 
 build_librime() {
@@ -120,80 +106,53 @@ build_librime() {
     -DBUILD_TEST=OFF \
     -DBUILD_TOOLS=OFF \
     -DBOOST_ROOT="$BOOST_ROOT" \
-    -DBoost_NO_BOOST_CMAKE=TRUE \
+    -DBoost_DIR="$INSTALL_DIR/$PLATFORM/lib/cmake/Boost-${BOOST_VERSION//_/.}" \
     -DCMAKE_PREFIX_PATH="$INSTALL_DIR/$PLATFORM" \
     -DCMAKE_FIND_ROOT_PATH="$INSTALL_DIR/$PLATFORM"
-  cmake --build "$BUILD" --target install -j"$(sysctl -n hw.ncpu)"
+  cmake --build "$BUILD" --target install -j"$JOBS"
 }
 
 make_xcframework() {
-  local name=$1
-  local lib=$2
-  local output="$FRAMEWORKS_DIR/$name.xcframework"
-
-  local staged_output="$BUILD_DIR/$name.xcframework"
-  rm -rf "$staged_output"
-
-  if [[ -d "$INSTALL_DIR/SIMULATORARM64/lib/$lib" || -f "$INSTALL_DIR/SIMULATORARM64/lib/$lib" ]]; then
-    local sim_lib="$INSTALL_DIR/SIMULATORARM64/lib/$lib"
-  else
-    local sim_lib=""
-  fi
-  if [[ -d "$INSTALL_DIR/OS64/lib/$lib" || -f "$INSTALL_DIR/OS64/lib/$lib" ]]; then
-    local dev_lib="$INSTALL_DIR/OS64/lib/$lib"
-  else
-    local dev_lib=""
-  fi
-
-  local args=()
-  if [[ -n "$sim_lib" ]]; then
-    args+=(-library "$sim_lib")
-  fi
-  if [[ -n "$dev_lib" ]]; then
-    args+=(-library "$dev_lib")
-  fi
-
-  [[ ${#args[@]} -gt 0 ]] || { echo "error: no slices for $name" >&2; return 1; }
-  xcodebuild -create-xcframework "${args[@]}" -output "$staged_output"
-  rm -rf "$output"
-  mv "$staged_output" "$output"
+  xcodebuild -create-xcframework \
+    -library "$INSTALL_DIR/SIMULATORARM64/lib/$2" \
+    -library "$INSTALL_DIR/OS64/lib/$2" \
+    -output "$BUILD_DIR/Frameworks/$1.xcframework"
 }
 
-case "${1:-}" in
-  ""|--package-only) ;;
-  *) echo "usage: $0 [--package-only]" >&2; exit 2 ;;
-esac
+ensure_toolchain
+for PLATFORM in SIMULATORARM64 OS64; do
+  set_platform "$PLATFORM"
+  echo "=== Building for $PLATFORM ($SDK, arch $ARCH) ==="
 
-"$ROOT/scripts/verify-dependencies.sh" --sources
+  build_boost
+  build_dep leveldb -DLEVELDB_BUILD_TESTS=OFF -DLEVELDB_BUILD_BENCHMARKS=OFF -DHAVE_CRC32C=OFF -DHAVE_SNAPPY=OFF -DHAVE_TCMALLOC=OFF
+  build_dep marisa-trie -DENABLE_TOOLS=OFF -DBUILD_TESTING=OFF
+  build_dep opencc -DUSE_SYSTEM_MARISA=OFF -DSHARE_INSTALL_PREFIX=SharedSupport -DBUILD_DOCUMENTATION=OFF -DENABLE_GTEST=OFF -DENABLE_BENCHMARK=OFF
+  build_dep yaml-cpp -DYAML_CPP_BUILD_TESTS=OFF -DYAML_CPP_BUILD_TOOLS=OFF
+  build_librime
+  xcrun libtool -static -o "$INSTALL_DIR/$PLATFORM/lib/engine.a" \
+    "$INSTALL_DIR/$PLATFORM/lib/librime.a" \
+    "$BUILD_DIR/librime-$PLATFORM/deps/spdlog/libspdlog.a" \
+    "$BUILD_DIR/librime-$PLATFORM/deps/fmt/libfmt.a"
+  mv "$INSTALL_DIR/$PLATFORM/lib/engine.a" "$INSTALL_DIR/$PLATFORM/lib/librime.a"
+done
 
-if [[ "${1:-}" != --package-only ]]; then
-  ensure_toolchain
-  for PLATFORM in $PLATFORMS; do
-    set_platform "$PLATFORM"
-    echo "=== Building for $PLATFORM ($SDK, arch $ARCH) ==="
-
-    build_boost
-    build_dep glog -DWITH_GFLAGS=OFF -DBUILD_TESTING=OFF -DWITH_GTEST=OFF
-    build_dep leveldb -DLEVELDB_BUILD_TESTS=OFF -DLEVELDB_BUILD_BENCHMARKS=OFF -DHAVE_CRC32C=OFF -DHAVE_SNAPPY=OFF -DHAVE_TCMALLOC=OFF
-    build_dep marisa-trie -DENABLE_TOOLS=OFF -DBUILD_TESTING=OFF
-    build_dep opencc -DUSE_SYSTEM_MARISA=OFF -DSHARE_INSTALL_PREFIX=SharedSupport -DBUILD_DOCUMENTATION=OFF -DENABLE_GTEST=OFF -DBUILD_OPENCC_TOOLS=OFF -DBUILD_OPENCC_DATA=OFF
-    build_dep yaml-cpp -DYAML_CPP_BUILD_TESTS=OFF -DYAML_CPP_BUILD_TOOLS=OFF
-    build_librime
-  done
-fi
-
-# Package. make_xcframework picks up whatever slices exist in INSTALL_DIR, so it
-# runs once after all platforms have been built.
-make_xcframework librime     librime.a
-make_xcframework libglog     libglog.a
-make_xcframework libleveldb  libleveldb.a
-make_xcframework libmarisa   libmarisa.a
-make_xcframework libopencc   libopencc.a
-make_xcframework libyaml-cpp libyaml-cpp.a
+mkdir "$BUILD_DIR/Frameworks"
+make_xcframework librime           librime.a
+make_xcframework libleveldb        libleveldb.a
+make_xcframework libmarisa         libmarisa.a
+make_xcframework libopencc         libopencc.a
+make_xcframework libyaml-cpp        libyaml-cpp.a
 make_xcframework boost_filesystem libboost_filesystem.a
-make_xcframework boost_regex    libboost_regex.a
-# boost_system is header-only since Boost 1.82; no separate library.
-make_xcframework boost_atomic   libboost_atomic.a
+make_xcframework boost_regex      libboost_regex.a
+make_xcframework boost_atomic     libboost_atomic.a
 
+mkdir -p "$FRAMEWORKS_DIR"
+for framework in "$BUILD_DIR"/Frameworks/*.xcframework; do
+  destination="$FRAMEWORKS_DIR/${framework##*/}"
+  rm -rf "$destination"
+  mv "$framework" "$destination"
+done
 "$ROOT/scripts/verify-dependencies.sh" --record
+rm -rf "$BUILD_DIR"
 echo "=== Done. Frameworks in $FRAMEWORKS_DIR ==="

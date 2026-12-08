@@ -2,101 +2,170 @@ import Foundation
 @preconcurrency import RimeEngineC
 
 extension RimeContext {
-    /// 后台初始化引擎，回主线程创建会话并发布 UI 状态。
     @MainActor
     public func start() async {
-        guard beginStart() else {
+        if let startup {
+            await startup.value
+            return
+        }
+        if lock.withLock({ isReady }) {
             createSessionIfNeeded()
             return
         }
-        defer { endStart() }
+        let startup = Task {
+            await initializeEngine()
+            self.startup = nil
+        }
+        self.startup = startup
+        await startup.value
+    }
+
+    @MainActor
+    private func initializeEngine() async {
         redirectStderrToLogFile()
+        let started = ContinuousClock.now
+        log("引擎初始化开始")
 
         do {
             try await Task.detached(priority: .userInitiated) { [weak self] in
                 guard let self else { return }
-                try self.prepareUserDirectory()
-                try self.setupOnce()
-                self.setReady(true)
+                try self.lock.withLock {
+                    try self.prepareUserDirectory()
+                    try self.initializeFromDisk()
+                    self.isReady = true
+                }
             }.value
-            // 预热 session 避免首次按键迟滞；回到主线程创建，保证可观测状态只在主线程写。
             createSessionIfNeeded()
-            // 私有容器不会与主应用共享数据，日志标记实际使用的容器。
-            self.log("AppGroup \(RimePaths.appGroupContainer != nil ? "shared" : "per-app (self-signed baseline)")")
-            self.log("RIME ready")
+            log("引擎初始化完成，耗时 \(started.duration(to: .now))")
         } catch {
-            log(error.localizedDescription)
+            log("引擎初始化失败：\(error.localizedDescription)")
         }
     }
 
-    private func beginStart() -> Bool {
-        lock.lock()
-        if isStarting || isReady {
-            lock.unlock()
-            return false
-        }
-        isStarting = true
-        lock.unlock()
-        return true
-    }
-
-    private func endStart() {
-        lock.lock()
-        isStarting = false
-        lock.unlock()
-    }
-
-    private func setReady(_ value: Bool) {
-        lock.lock()
-        isReady = value
-        lock.unlock()
-    }
-
-    private func prepareUserDirectory() throws {
-        guard let user = RimePaths.userDataDirectory else {
-            throw RimeError.missingDirectory
-        }
-        try FileManager.default.createDirectory(at: user, withIntermediateDirectories: true)
-        // 内核会在进程退出时释放数据库锁；删除 LOCK 会破坏仍在使用的 inode 的互斥。
+    func prepareUserDirectory() throws {
+        try FileManager.default.createDirectory(at: RimePaths.userDataDirectory, withIntermediateDirectories: true)
         try ensureInstallationInfo()
     }
 
-    private func setupOnce() throws {
+    private func initializeFromDisk() throws {
         lock.lock()
         defer { lock.unlock() }
-        guard !isSetup else { return }
-        guard let shared = RimePaths.sharedSupportDirectory?.path,
-              let user = RimePaths.userDataDirectory?.path else {
-            NSLog("RIMEForiOS setupOnce: missing directory shared=%@ user=%@",
-                  RimePaths.sharedSupportDirectory?.path ?? "nil" as NSString,
-                  RimePaths.userDataDirectory?.path ?? "nil" as NSString)
-            throw RimeError.missingDirectory
+        guard !isReady else { return }
+        guard let sharedDir = RimePaths.sharedSupportDirectory else {
+            log("引擎数据目录不可用：预编译资源=false")
+            throw RimeError.missingDictionary
+        }
+        let shared = sharedDir.path
+        let user = RimePaths.userDataDirectory.path
+        let prebuilt = sharedDir.appendingPathComponent("build", isDirectory: true).path
+
+        log("加载预编译资源")
+        withTraits(shared: shared, user: user, prebuilt: prebuilt) { traits in
+            if !isSetup {
+                rimeAPI.setup!(&traits)
+                isSetup = true
+            }
+            rimeAPI.initialize!(&traits)
+            rimeAPI.deployer_initialize!(&traits)
         }
 
-        var traits = RimeTraits()
-        rimeStructInit(&traits)
-        rime_ios_configure_modules(&traits)
-        setCString(shared, to: &traits.shared_data_dir)
-        setCString(user, to: &traits.user_data_dir)
-        setCString(RimePaths.sharedSupportDirectory?.appendingPathComponent("build", isDirectory: true).path,
-                   to: &traits.prebuilt_data_dir)
-        // 键盘只保留 warning/error；不让 glog 另写不受轮转限制的 INFO 文件。
-        traits.min_log_level = 1
-        setCString("", to: &traits.log_dir)
-        setCString("RIME for iOS", to: &traits.distribution_name)
-        setCString("rime-ios", to: &traits.distribution_code_name)
-        setCString("rime.ios", to: &traits.app_name)
+        log("librime 和同步模块已初始化")
+    }
 
-        NSLog("RIMEForiOS RIME setup shared=%@ user=%@", shared as NSString, user as NSString)
-        rimeAPI.setup!(&traits)
-        rimeAPI.initialize!(&traits)
-        // 自定义输入模块列表会覆盖 deployer_initialize 的默认部署模块。
-        // 清空后加载 deployer/levers，注册同步任务而不执行全量部署。
-        traits.modules = nil
-        rimeAPI.deployer_initialize!(&traits)
+    private func withTraits(shared: String, user: String, prebuilt: String, body: (inout RimeTraits) -> Void) {
+        shared.withCString { sharedPtr in
+            user.withCString { userPtr in
+                prebuilt.withCString { prebuiltPtr in
+                    "".withCString { emptyPtr in
+                        "RIME for iOS".withCString { distNamePtr in
+                            "rime-ios".withCString { distCodePtr in
+                                "rime.ios".withCString { appNamePtr in
+                                    var traits = RimeTraits()
+                                    rimeStructInit(&traits)
+                                    traits.shared_data_dir = sharedPtr
+                                    traits.user_data_dir = userPtr
+                                    traits.prebuilt_data_dir = prebuiltPtr
+                                    traits.min_log_level = 1
+                                    traits.log_dir = emptyPtr
+                                    traits.distribution_name = distNamePtr
+                                    traits.distribution_code_name = distCodePtr
+                                    traits.app_name = appNamePtr
+                                    body(&traits)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-        isSetup = true
-        NSLog("RIMEForiOS RIME setup complete")
+    @MainActor
+    public func activeDictionaryCommit() async -> String? {
+        guard RimePaths.sharedSupportDirectory != nil else { return nil }
+        await start()
+        return lock.withLock {
+            currentSessionUsesLunaPinyin ? RimePaths.dictionaryCommit(at: RimePaths.dictionaryDirectory) : nil
+        }
+    }
+
+    private var currentSessionUsesLunaPinyin: Bool {
+        guard isReady, session != 0 else { return false }
+        var schema = [CChar](repeating: 0, count: 64)
+        return schema.withUnsafeMutableBufferPointer {
+            rimeAPI.get_current_schema!(session, $0.baseAddress, $0.count) && stringOrNil($0.baseAddress) == "luna_pinyin"
+        }
+    }
+
+    @MainActor
+    public func installDictionary(from staging: URL) async throws {
+        if let startup { await startup.value }
+        try await Task.detached(priority: .userInitiated) { [weak self] in
+            guard let self else { return }
+            try self.lock.withLock {
+                guard !self.hasActiveCompositionUnlocked else {
+                    try? FileManager.default.removeItem(at: staging)
+                    throw RimeError.dictionaryInUse
+                }
+                do {
+                    try Task.checkCancellation()
+                    if !self.isSetup {
+                        self.redirectStderrToLogFile()
+                        try self.prepareUserDirectory()
+                    }
+                } catch {
+                    try? FileManager.default.removeItem(at: staging)
+                    throw error
+                }
+                self.stopForDictionaryReplacement()
+                do {
+                    try DictionaryReplacement.install(from: staging, to: RimePaths.dictionaryDirectory) {
+                        try self.initializeFromDisk()
+                        self.isReady = true
+                        self.createSessionIfNeeded()
+                        guard self.currentSessionUsesLunaPinyin else {
+                            self.stopForDictionaryReplacement()
+                            throw RimeError.dictionaryLoadFailed
+                        }
+                    }
+                } catch {
+                    if !self.isReady, RimePaths.sharedSupportDirectory != nil {
+                        if (try? self.initializeFromDisk()) != nil {
+                            self.isReady = true
+                            self.createSessionIfNeeded()
+                        }
+                    }
+                    throw error
+                }
+            }
+        }.value
+    }
+
+    private func stopForDictionaryReplacement() {
+        guard isReady else { return }
+        destroySession()
+        rimeAPI.finalize!()
+        isReady = false
     }
 
     func createSessionIfNeeded() {
@@ -106,7 +175,6 @@ extension RimeContext {
         if session == 0 {
             createSession()
         } else if !rimeAPI.find_session!(session) {
-            // librime 可能已清理会话，先丢弃关联的组合和提交状态再重建。
             log("stale session detected, recreating")
             destroySession()
             createSession()
@@ -115,7 +183,7 @@ extension RimeContext {
 
     private func createSession() {
         session = rimeAPI.create_session!()
-        NSLog("RIMEForiOS RIME session created: %lu", session)
+        log(session == 0 ? "输入会话创建失败" : "输入会话已创建")
         selectDefaultSchema()
     }
 
@@ -124,19 +192,13 @@ extension RimeContext {
         let schemas = readSchemaList()
 
         let preferred = "luna_pinyin"
-        let schemaSelected: Bool
-        if schemas.contains(preferred) {
-            schemaSelected = rimeAPI.select_schema!(session, preferred)
-        } else if let first = schemas.first {
-            schemaSelected = rimeAPI.select_schema!(session, first)
+        let schema = schemas.contains(preferred) ? preferred : schemas.first
+        if let schema, rimeAPI.select_schema!(session, schema) {
+            log("已选用方案：\(schema)")
         } else {
-            schemaSelected = false
-        }
-        if !schemaSelected {
-            log("selectDefaultSchema: no schema selected (available: \(schemas))")
+            log("输入方案选择失败，可用方案数：\(schemas.count)")
         }
 
-        // 按字段类型写入 ascii_mode：.default 中文(false)，.asciiCapable 英文(true)。
         rimeAPI.set_option!(session, "ascii_mode", pendingAsciiMode)
     }
 
@@ -152,21 +214,10 @@ extension RimeContext {
         log("session destroyed")
     }
 
-    /// 维护结束后重建会话；持锁确认没有组合或未消费提交。
     public func recreateSession() {
         lock.lock()
         defer { lock.unlock() }
-        guard isReady, commitText.isEmpty, literalComposition == nil else { return }
-        // 在引擎锁内复查真实组合；UI 快照可能已过期，不能据此销毁正在输入的会话。
-        if session != 0 {
-            var context = RimeContext_stdbool()
-            rimeStructInit(&context)
-            if rimeAPI.get_context!(session, &context) {
-                let composing = context.composition.length > 0
-                _ = rimeAPI.free_context!(&context)
-                guard !composing else { return }
-            }
-        }
+        guard isReady, !hasActiveCompositionUnlocked else { return }
         destroySession()
         createSessionIfNeeded()
     }

@@ -34,11 +34,14 @@ final class EngineLogCapture: @unchecked Sendable {
     private func drain() {
         guard readDescriptor >= 0, let file else { return }
         var buffer = [UInt8](repeating: 0, count: 8192)
+        var batch = Data()
         for _ in 0..<32 {
             let count = read(readDescriptor, &buffer, buffer.count)
-            guard count > 0 else { return }
-            // 写入失败不能再写 stderr，否则会递归放大日志。
-            try? file.append(Data(buffer.prefix(count)))
+            guard count > 0 else { break }
+            batch.append(contentsOf: buffer.prefix(count))
+        }
+        if !batch.isEmpty {
+            try? file.append(batch)
         }
     }
 }

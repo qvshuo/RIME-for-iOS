@@ -13,9 +13,7 @@ let package = Package(
             targets: ["RimeEngine"]
         ),
     ],
-    dependencies: [
-        .package(path: "../KeyboardModels"),
-    ],
+    dependencies: [],
     targets: [
         .binaryTarget(
             name: "librime",
@@ -38,10 +36,6 @@ let package = Package(
             path: "../../Frameworks/libyaml-cpp.xcframework"
         ),
         .binaryTarget(
-            name: "libglog",
-            path: "../../Frameworks/libglog.xcframework"
-        ),
-        .binaryTarget(
             name: "boost_filesystem",
             path: "../../Frameworks/boost_filesystem.xcframework"
         ),
@@ -61,7 +55,6 @@ let package = Package(
                 "libleveldb",
                 "libopencc",
                 "libyaml-cpp",
-                "libglog",
                 "boost_filesystem",
                 "boost_regex",
                 "boost_atomic",
@@ -76,7 +69,6 @@ let package = Package(
             name: "RimeEngine",
             dependencies: [
                 "RimeEngineC",
-                .product(name: "KeyboardModels", package: "KeyboardModels"),
             ],
             path: "Sources/RimeEngine"
         ),

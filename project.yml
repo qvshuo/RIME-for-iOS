@@ -11,13 +11,14 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     # 版本号唯一来源：两个 target 的 Info.plist 引用 $(MARKETING_VERSION)/$(CURRENT_PROJECT_VERSION)。
-    MARKETING_VERSION: "2.0.1"
-    CURRENT_PROJECT_VERSION: "18"
+    MARKETING_VERSION: "3.0.0"
+    CURRENT_PROJECT_VERSION: "20"
 packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.21
   RimeEngine:
     path: Packages/RimeEngine
-  KeyboardModels:
-    path: Packages/KeyboardModels
   KeyboardUI:
     path: Packages/KeyboardUI
   RimeSync:
@@ -28,13 +29,7 @@ targets:
     platform: iOS
     sources:
       - path: App
-    preBuildScripts:
-      - name: Copy SharedSupport
-        # 先删除目标目录，避免增量构建嵌套出 SharedSupport/SharedSupport。
-        script: rm -rf "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/SharedSupport" && cp -R "${SRCROOT}/Resources/SharedSupport" "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/SharedSupport"
-        basedOnDependencyAnalysis: false
-        outputPaths:
-          - $(BUILT_PRODUCTS_DIR)/$(PRODUCT_NAME).app/SharedSupport
+      - path: Management
     info:
       path: App/Info.plist
       properties:
@@ -42,18 +37,13 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
-        UIFileSharingEnabled: true
-        LSSupportsOpeningDocumentsInPlace: true
-        UISupportsDocumentBrowser: false
         UILaunchStoryboardName: LaunchScreen
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-    entitlements:
-      path: App/App.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.art.anjing.rimeios
     dependencies:
+      - package: RimeEngine
+      - package: RimeSync
+      - package: ZIPFoundation
       - target: RIMEKeyboard
     settings:
       base:
@@ -64,6 +54,7 @@ targets:
     platform: iOS
     sources:
       - path: KeyboardExtension
+      - path: Management
     info:
       path: KeyboardExtension/Info.plist
       properties:
@@ -78,21 +69,11 @@ targets:
             RequestsOpenAccess: true
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardInputController
-    entitlements:
-      path: KeyboardExtension/Keyboard.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.art.anjing.rimeios
-        com.apple.security.network.client: true
     dependencies:
       - package: RimeEngine
         product: RimeEngine
-      - package: KeyboardModels
-        product: KeyboardModels
       - package: KeyboardUI
         product: KeyboardUI
-      - package: RimeSync
-        product: RimeSync
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: art.anjing.rimeios.keyboard
@@ -101,13 +82,12 @@ targets:
     platform: iOS
     sources:
       - path: Tests
+      - path: Management
     dependencies:
       - package: KeyboardUI
         product: KeyboardUI
       - package: RimeEngine
         product: RimeEngine
-      - package: KeyboardModels
-        product: KeyboardModels
       - package: RimeSync
         product: RimeSync
     settings:
@@ -121,7 +101,6 @@ schemes:
         RIMEForiOS: all
     run:
       config: Debug
-      target: RIMEForiOS
     test:
       config: Debug
       targets:
@@ -133,7 +112,6 @@ schemes:
         RIMEForiOS: all
     run:
       config: Debug
-      target: RIMEForiOS
     test:
       config: Debug
       targets:

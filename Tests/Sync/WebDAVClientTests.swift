@@ -18,8 +18,8 @@ struct WebDAVClientTests {
     func directoryEntries() throws {
         let xml = """
         <d:multistatus xmlns:d="DAV:">
-          <d:response><d:href>/dav/Rime_Sync/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>
-          <d:response><d:href>/dav/Rime_Sync/a%3Fb%25/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat></d:response>
+          <d:response><d:href>/dav/Rime_Sync/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+          <d:response><d:href>/dav/Rime_Sync/a%3Fb%25/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
           <d:response><d:href>/dav/Rime_Sync/nested/file</d:href></d:response>
           <d:response><d:href>/dav/Rime_Sync2/other</d:href></d:response>
           <d:response><d:href>https://other.example/dav/Rime_Sync/foreign</d:href></d:response>
@@ -30,6 +30,22 @@ struct WebDAVClientTests {
         #expect(entries.count == 1)
         #expect(entries.first?.name == "a?b%")
         #expect(entries.first?.isDirectory == true)
+    }
+
+    @Test("目录中的资源失败不能伪装成成功，也不能被当成根目录不存在")
+    func directoryResourceFailures() {
+        for failure in [
+            "<d:status>HTTP/1.1 403 Forbidden</d:status>",
+            "<d:status>HTTP/1.1 404 Not Found</d:status>",
+            "<d:propstat><d:prop><d:resourcetype/></d:prop><d:status>HTTP/1.1 403 Forbidden</d:status></d:propstat>"
+        ] {
+            let xml = """
+            <d:multistatus xmlns:d="DAV:"><d:response><d:href>/dav/device/</d:href>
+            \(failure)</d:response></d:multistatus>
+            """
+            let parser = PROPFINDParser(xml: xml, basePath: "/dav", baseAbsoluteURL: URL(string: "https://example.com/dav")!)
+            #expect(throws: WebDAVClient.WebDAVError.self) { try parser.parse() }
+        }
     }
 
     @Test("损坏的目录响应必须报错，不能当成空目录成功")

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import KeyboardUI
+@testable import RimeEngine
 
 struct KeyboardDiagnosticsTests {
     @Test("UTF-8 日志从多字节字符中间截取仍保留完整后续行")
@@ -8,10 +8,10 @@ struct KeyboardDiagnosticsTests {
         let url = URL.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
         try "中文中文中文\n完整第二行\n第三行\n".write(to: url, atomically: true, encoding: .utf8)
-        let text = KeyboardDiagnostics.readTail(url, maxBytes: 35)
+        let text = BoundedLogFile.readTail(url, maxBytes: 35)
         #expect(text.contains("完整第二行"))
         #expect(text.contains("第三行"))
-        #expect(!text.contains("�"))
+        #expect(!text.contains("\u{FFFD}"))
     }
 
     @Test("旧控制器退出不删除新会话标记")
@@ -23,7 +23,7 @@ struct KeyboardDiagnosticsTests {
         log.record("session event")
         let marker = directory.appendingPathComponent("session.json")
         #expect(FileManager.default.fileExists(atPath: marker.path))
-        #expect(log.tail().contains("session event"))
+        #expect(log.snapshot().contains("session event"))
         log.beginSession("second")
         log.endSession("first")
         #expect(FileManager.default.fileExists(atPath: marker.path))
@@ -40,10 +40,10 @@ struct KeyboardDiagnosticsTests {
         try Data(repeating: 65, count: 1 << 20).write(to: directory.appendingPathComponent("keyboard.log"))
         log.record(String(repeating: "a", count: 1 << 20))
         log.record("latest")
-        #expect(log.tail().contains("latest"))
+        #expect(log.snapshot().contains("latest"))
         for name in ["keyboard.log", "keyboard.log.old"] {
             #expect(try Data(contentsOf: directory.appendingPathComponent(name)).count <= 256 * 1024)
         }
-        #expect(try Data(contentsOf: log.export()).count < 4 * 256 * 1024 + 512)
+        #expect(log.snapshot().utf8.count < 4 * 256 * 1024 + 512)
     }
 }

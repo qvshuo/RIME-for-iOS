@@ -8,32 +8,51 @@
 
 /* Begin PBXBuildFile section */
 		01BC8AB2E3C0C7F05D13FFE4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 11E1AE544C1E18E7CE1586BD /* Assets.xcassets */; };
-		04595DF4A1AE90C5E17477FD /* KeyboardModels in Frameworks */ = {isa = PBXBuildFile; productRef = FBBCA9489D3028D47129935A /* KeyboardModels */; };
+		04595DF4A1AE90C5E17477FD /* RimeSync in Frameworks */ = {isa = PBXBuildFile; productRef = 7BA49B62D71A5D59FCDBC860 /* RimeSync */; };
 		090E40706CB3AFD7BD3A3832 /* WebDAVSyncOperationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1919047E0ADD697E89F9A0B /* WebDAVSyncOperationTests.swift */; };
+		0E09CA4E9B398D72F943C806 /* ManagementFileTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91F4054723A85AD98C618902 /* ManagementFileTransfer.swift */; };
 		1710D6A7DA70804D5755BBC9 /* RIMEKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D15AE302B13F1CB7F1269E93 /* RIMEKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1C3F29066B905085E0599081 /* RimeSync in Frameworks */ = {isa = PBXBuildFile; productRef = 4652E900C29D6DE7D95EA3AC /* RimeSync */; };
 		1D0C57166FDAC2CACAD014BD /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 1E703C195E3E665453EBD3A2 /* LaunchScreen.storyboard */; };
-		1DB61DBD7231CB63AFDA8216 /* SyncCancellationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3DCD633BC6952175EBFAF6A /* SyncCancellationTests.swift */; };
-		4ABC4FB2762C9A654F1D1C7E /* KeyboardUI in Frameworks */ = {isa = PBXBuildFile; productRef = 14859DFB289D4BFC817F50BE /* KeyboardUI */; };
-		4EF0581B860889002B91E3DD /* KeyboardInputModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E32E36A78989C454697039 /* KeyboardInputModelTests.swift */; };
+		20EA57DD4A28226EBE9A0A7E /* ManagementInvitationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDA74C89A0EB6906FDCE22E /* ManagementInvitationTests.swift */; };
+		2307B08A5FBA2FCBC36273A7 /* SyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A38BD0CCB69511EE299F4A /* SyncSettingsView.swift */; };
+		26D822D2CEB2E26AC30A8434 /* DictionarySetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A67E9A0D1155357DECDE2AD /* DictionarySetup.swift */; };
+		26DBCE5DD35CB4FAAE615130 /* SyncStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BC41C65B2D187304726C7CD /* SyncStore.swift */; };
+		306F07385D7D0971C0448DD2 /* ManagementProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F02A847C98244F757C9DF55 /* ManagementProtocol.swift */; };
+		3CD398200D1D0061D812B34E /* ManagementConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F6CDC045F36EAF2CCEE7FB /* ManagementConnection.swift */; };
+		4B08E4FD0E60F5324E86E0E6 /* KeyboardExtensionInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685F1C18B4E168DD13CFA0AE /* KeyboardExtensionInfo.swift */; };
 		56DE83A3CFB2F2C85043D4F5 /* KeyboardPanelRenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AE2FC7A8B827374399F3FC /* KeyboardPanelRenderingTests.swift */; };
 		5B35DB33D245730720328FB9 /* MarkedTextWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 965C43A0B702B773141CF8E3 /* MarkedTextWriterTests.swift */; };
+		5BF60E0C999831A5B68816BE /* ManagementProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F02A847C98244F757C9DF55 /* ManagementProtocol.swift */; };
+		5C454AB17509A2E69B8D5805 /* DictionarySources.json in Resources */ = {isa = PBXBuildFile; fileRef = 22F18F9CCB4A47817571F09D /* DictionarySources.json */; };
 		6366F2C1B7B40AEAC21869E7 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 436CF57FCAC919B683781EF9 /* SetupView.swift */; };
 		6802F2A9498F95C300B94A27 /* CompositionCommitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4EA486628CB36484990CBC4 /* CompositionCommitTests.swift */; };
+		6A4BDBE5EF6BB7971B2C136C /* AppFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5445E0B523EFF5E24C3B143B /* AppFeedback.swift */; };
 		6C4A7F5B0834126318147416 /* KeyboardUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6AD4C0BFCC1B3A73D832A2E2 /* KeyboardUI */; };
+		6DD6CB407534822D39775F07 /* ManagementFileTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91F4054723A85AD98C618902 /* ManagementFileTransfer.swift */; };
+		721C29EA91B50478B71C6684 /* KeyboardManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BCDBB0DBB2F54C6BAF6A135 /* KeyboardManagement.swift */; };
 		78FE3C798DC3BF29E537DDD8 /* SyncSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C02BF783B7A5B108D7093137 /* SyncSettingsTests.swift */; };
-		932D64768BD4B5FAAA431BFA /* RimeSync in Frameworks */ = {isa = PBXBuildFile; productRef = DC9838F7645C53656B7CCFFA /* RimeSync */; };
+		881BC874234EA069D138EFF4 /* ManagementProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F02A847C98244F757C9DF55 /* ManagementProtocol.swift */; };
+		99411F7EE6416105C4C5A94A /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = A14529ACC0A120EDC1B29647 /* ZIPFoundation */; };
+		9E147F01CF274A0C2B45512F /* ManagementFileTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91F4054723A85AD98C618902 /* ManagementFileTransfer.swift */; };
 		A61CD2700671A9B2E0551C3B /* RimeEngine in Frameworks */ = {isa = PBXBuildFile; productRef = DAE2EF47BAEEBAEEA7C06A7A /* RimeEngine */; };
+		AAB4E6C61A9F54EBDCA25EBA /* DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC5DC06503BA004F8C5B45FF /* DiagnosticsView.swift */; };
 		AB9FCFCA3DDBD7AB026A5D6B /* RowLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 583B5C4DDF77800137F0C32E /* RowLayoutTests.swift */; };
+		AFF96C8ADE158283DD5DF6AC /* KeyboardSessionModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B0D59E5318D92E008214B6 /* KeyboardSessionModelTests.swift */; };
+		BA8F7C9247E43E482F297F4E /* RimeEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 10C36739553A14AD11DEBC03 /* RimeEngine */; };
 		BE82DFEFEF748F58363006DA /* CandidateGridLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80EAEF09FA1323ECCCE6AC90 /* CandidateGridLayoutTests.swift */; };
-		BF2863E14DC4A01EB4DE7332 /* RimeSync in Frameworks */ = {isa = PBXBuildFile; productRef = 7BA49B62D71A5D59FCDBC860 /* RimeSync */; };
+		C308106C8B6E07BB8E15C8AD /* ExtensionMaintenance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4620A84577DF41BBD2D89320 /* ExtensionMaintenance.swift */; };
+		CA7DDE715694CDB3F8507980 /* DictionaryReplacementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4BE94DB0A92724B00902FBB /* DictionaryReplacementTests.swift */; };
 		CD3508EB1F4F77202AE1A59C /* KeyboardInputController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5338E5704C7BCA7012BC294 /* KeyboardInputController.swift */; };
 		D4FB975AD52453E8AB1AFE34 /* BoundedLogFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7B2E719D24916E3AEC4D1E8 /* BoundedLogFileTests.swift */; };
-		D812AAE31051DD4ADC087CC4 /* KeyboardModels in Frameworks */ = {isa = PBXBuildFile; productRef = 969F498184379B1C290D4212 /* KeyboardModels */; };
+		D812AAE31051DD4ADC087CC4 /* KeyboardUI in Frameworks */ = {isa = PBXBuildFile; productRef = 14859DFB289D4BFC817F50BE /* KeyboardUI */; };
+		DA5ABA0DE8E1DE87D615B93C /* ManagementSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9AAC65C7BEE55241FE64CE2 /* ManagementSession.swift */; };
 		DDA428F81C6EB648AF62BDF5 /* ShiftTapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37D40A3A5A99F3A3457E2295 /* ShiftTapTests.swift */; };
 		DE85894243EF73CD1578965B /* WebDAVClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35EBBFD9F8C2DD56AB440417 /* WebDAVClientTests.swift */; };
 		E19CB64CEC982852439732B3 /* TextViewProxy.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF6E7C98F7353CDA547A6FA4 /* TextViewProxy.swift */; };
 		E332AC5BE072B0A808D6E370 /* KeyboardDiagnosticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B18ADC276AAF7756C5936679 /* KeyboardDiagnosticsTests.swift */; };
 		E402E9ECE8EACD3EA0BC7175 /* RimeEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 1C9A04D1E36BB409CF6F966A /* RimeEngine */; };
+		E8F9ED4C3DB4B2DC312FF6E7 /* DictionaryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BCABC7239E30DC84B423D06 /* DictionaryStore.swift */; };
 		F7C94CF2DC6DCE39E7C0CF05 /* ThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6378C89C57FB31E14E7FC63B /* ThemeTests.swift */; };
 		FA0BB05574C4C666FE310F39 /* RIMEApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A4B98755A5E3B421E51A989 /* RIMEApp.swift */; };
 /* End PBXBuildFile section */
@@ -63,33 +82,45 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		060A95038E873BC8650D2CAF /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		113861617023054EAB9A0623 /* RIMEForiOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = RIMEForiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		11E1AE544C1E18E7CE1586BD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1BCABC7239E30DC84B423D06 /* DictionaryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryStore.swift; sourceTree = "<group>"; };
+		1BCDBB0DBB2F54C6BAF6A135 /* KeyboardManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardManagement.swift; sourceTree = "<group>"; };
 		1E703C195E3E665453EBD3A2 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		22F18F9CCB4A47817571F09D /* DictionarySources.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = DictionarySources.json; sourceTree = "<group>"; };
+		24F6CDC045F36EAF2CCEE7FB /* ManagementConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagementConnection.swift; sourceTree = "<group>"; };
+		2A67E9A0D1155357DECDE2AD /* DictionarySetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionarySetup.swift; sourceTree = "<group>"; };
 		2F60CF9784C0CF9423562BF0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		35EBBFD9F8C2DD56AB440417 /* WebDAVClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDAVClientTests.swift; sourceTree = "<group>"; };
 		37D40A3A5A99F3A3457E2295 /* ShiftTapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftTapTests.swift; sourceTree = "<group>"; };
 		42965D87938242D527AEDB39 /* KeyboardUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = KeyboardUI; path = Packages/KeyboardUI; sourceTree = SOURCE_ROOT; };
 		436CF57FCAC919B683781EF9 /* SetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		4620A84577DF41BBD2D89320 /* ExtensionMaintenance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionMaintenance.swift; sourceTree = "<group>"; };
+		46B0D59E5318D92E008214B6 /* KeyboardSessionModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardSessionModelTests.swift; sourceTree = "<group>"; };
+		4F02A847C98244F757C9DF55 /* ManagementProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagementProtocol.swift; sourceTree = "<group>"; };
+		5445E0B523EFF5E24C3B143B /* AppFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeedback.swift; sourceTree = "<group>"; };
 		583B5C4DDF77800137F0C32E /* RowLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowLayoutTests.swift; sourceTree = "<group>"; };
 		58CD087F1C642CF84165D583 /* RIMECoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RIMECoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5F69358F08C07C6CF1082F58 /* RimeSync */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RimeSync; path = Packages/RimeSync; sourceTree = SOURCE_ROOT; };
 		6378C89C57FB31E14E7FC63B /* ThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeTests.swift; sourceTree = "<group>"; };
-		68F3ADC98716EF8A03B61574 /* KeyboardModels */ = {isa = PBXFileReference; lastKnownFileType = folder; name = KeyboardModels; path = Packages/KeyboardModels; sourceTree = SOURCE_ROOT; };
+		685F1C18B4E168DD13CFA0AE /* KeyboardExtensionInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardExtensionInfo.swift; sourceTree = "<group>"; };
 		6A4B98755A5E3B421E51A989 /* RIMEApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RIMEApp.swift; sourceTree = "<group>"; };
 		6B3E42CE00C48918A7A8B8C0 /* RimeEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RimeEngine; path = Packages/RimeEngine; sourceTree = SOURCE_ROOT; };
-		75AE646F2A5360F55F65CB73 /* Keyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyboard.entitlements; sourceTree = "<group>"; };
 		79E3B39272191BE895967A95 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		80EAEF09FA1323ECCCE6AC90 /* CandidateGridLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandidateGridLayoutTests.swift; sourceTree = "<group>"; };
+		8BC41C65B2D187304726C7CD /* SyncStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStore.swift; sourceTree = "<group>"; };
+		91F4054723A85AD98C618902 /* ManagementFileTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagementFileTransfer.swift; sourceTree = "<group>"; };
 		965C43A0B702B773141CF8E3 /* MarkedTextWriterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkedTextWriterTests.swift; sourceTree = "<group>"; };
-		98E32E36A78989C454697039 /* KeyboardInputModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardInputModelTests.swift; sourceTree = "<group>"; };
+		98A38BD0CCB69511EE299F4A /* SyncSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettingsView.swift; sourceTree = "<group>"; };
+		9BDA74C89A0EB6906FDCE22E /* ManagementInvitationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagementInvitationTests.swift; sourceTree = "<group>"; };
 		A1919047E0ADD697E89F9A0B /* WebDAVSyncOperationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDAVSyncOperationTests.swift; sourceTree = "<group>"; };
 		B18ADC276AAF7756C5936679 /* KeyboardDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardDiagnosticsTests.swift; sourceTree = "<group>"; };
+		B9AAC65C7BEE55241FE64CE2 /* ManagementSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagementSession.swift; sourceTree = "<group>"; };
 		C02BF783B7A5B108D7093137 /* SyncSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettingsTests.swift; sourceTree = "<group>"; };
-		C3DCD633BC6952175EBFAF6A /* SyncCancellationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncCancellationTests.swift; sourceTree = "<group>"; };
+		C4BE94DB0A92724B00902FBB /* DictionaryReplacementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryReplacementTests.swift; sourceTree = "<group>"; };
 		D15AE302B13F1CB7F1269E93 /* RIMEKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = RIMEKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D7B2E719D24916E3AEC4D1E8 /* BoundedLogFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoundedLogFileTests.swift; sourceTree = "<group>"; };
+		DC5DC06503BA004F8C5B45FF /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
 		E4EA486628CB36484990CBC4 /* CompositionCommitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompositionCommitTests.swift; sourceTree = "<group>"; };
 		E5AE2FC7A8B827374399F3FC /* KeyboardPanelRenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPanelRenderingTests.swift; sourceTree = "<group>"; };
 		EF6E7C98F7353CDA547A6FA4 /* TextViewProxy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextViewProxy.swift; sourceTree = "<group>"; };
@@ -97,14 +128,23 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		162726CCB72F02757EF716BA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA8F7C9247E43E482F297F4E /* RimeEngine in Frameworks */,
+				1C3F29066B905085E0599081 /* RimeSync in Frameworks */,
+				99411F7EE6416105C4C5A94A /* ZIPFoundation in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		648C66ADDC0E9D5E8445AF20 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				6C4A7F5B0834126318147416 /* KeyboardUI in Frameworks */,
 				A61CD2700671A9B2E0551C3B /* RimeEngine in Frameworks */,
-				04595DF4A1AE90C5E17477FD /* KeyboardModels in Frameworks */,
-				BF2863E14DC4A01EB4DE7332 /* RimeSync in Frameworks */,
+				04595DF4A1AE90C5E17477FD /* RimeSync in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -113,9 +153,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E402E9ECE8EACD3EA0BC7175 /* RimeEngine in Frameworks */,
-				D812AAE31051DD4ADC087CC4 /* KeyboardModels in Frameworks */,
-				4ABC4FB2762C9A654F1D1C7E /* KeyboardUI in Frameworks */,
-				932D64768BD4B5FAAA431BFA /* RimeSync in Frameworks */,
+				D812AAE31051DD4ADC087CC4 /* KeyboardUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -125,12 +163,21 @@
 		055BE4E49E01DA2D92171916 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				060A95038E873BC8650D2CAF /* App.entitlements */,
+				5445E0B523EFF5E24C3B143B /* AppFeedback.swift */,
 				11E1AE544C1E18E7CE1586BD /* Assets.xcassets */,
+				DC5DC06503BA004F8C5B45FF /* DiagnosticsView.swift */,
+				2A67E9A0D1155357DECDE2AD /* DictionarySetup.swift */,
+				22F18F9CCB4A47817571F09D /* DictionarySources.json */,
+				1BCABC7239E30DC84B423D06 /* DictionaryStore.swift */,
 				2F60CF9784C0CF9423562BF0 /* Info.plist */,
+				685F1C18B4E168DD13CFA0AE /* KeyboardExtensionInfo.swift */,
 				1E703C195E3E665453EBD3A2 /* LaunchScreen.storyboard */,
+				24F6CDC045F36EAF2CCEE7FB /* ManagementConnection.swift */,
+				B9AAC65C7BEE55241FE64CE2 /* ManagementSession.swift */,
 				6A4B98755A5E3B421E51A989 /* RIMEApp.swift */,
 				436CF57FCAC919B683781EF9 /* SetupView.swift */,
+				98A38BD0CCB69511EE299F4A /* SyncSettingsView.swift */,
+				8BC41C65B2D187304726C7CD /* SyncStore.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -139,7 +186,8 @@
 			isa = PBXGroup;
 			children = (
 				E4EA486628CB36484990CBC4 /* CompositionCommitTests.swift */,
-				98E32E36A78989C454697039 /* KeyboardInputModelTests.swift */,
+				C4BE94DB0A92724B00902FBB /* DictionaryReplacementTests.swift */,
+				46B0D59E5318D92E008214B6 /* KeyboardSessionModelTests.swift */,
 				965C43A0B702B773141CF8E3 /* MarkedTextWriterTests.swift */,
 				37D40A3A5A99F3A3457E2295 /* ShiftTapTests.swift */,
 				346A8ED0D8FFC1DE55216137 /* Fixtures */,
@@ -168,7 +216,6 @@
 		4AF68D4E1E08F91087430201 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				68F3ADC98716EF8A03B61574 /* KeyboardModels */,
 				42965D87938242D527AEDB39 /* KeyboardUI */,
 				6B3E42CE00C48918A7A8B8C0 /* RimeEngine */,
 				5F69358F08C07C6CF1082F58 /* RimeSync */,
@@ -179,7 +226,6 @@
 		61E1CACF963C519FD6C97B9B /* Sync */ = {
 			isa = PBXGroup;
 			children = (
-				C3DCD633BC6952175EBFAF6A /* SyncCancellationTests.swift */,
 				C02BF783B7A5B108D7093137 /* SyncSettingsTests.swift */,
 				35EBBFD9F8C2DD56AB440417 /* WebDAVClientTests.swift */,
 				A1919047E0ADD697E89F9A0B /* WebDAVSyncOperationTests.swift */,
@@ -209,9 +255,10 @@
 		8C23D0D3183D37B2FEC125E0 /* KeyboardExtension */ = {
 			isa = PBXGroup;
 			children = (
+				4620A84577DF41BBD2D89320 /* ExtensionMaintenance.swift */,
 				79E3B39272191BE895967A95 /* Info.plist */,
-				75AE646F2A5360F55F65CB73 /* Keyboard.entitlements */,
 				F5338E5704C7BCA7012BC294 /* KeyboardInputController.swift */,
+				1BCDBB0DBB2F54C6BAF6A135 /* KeyboardManagement.swift */,
 			);
 			path = KeyboardExtension;
 			sourceTree = "<group>";
@@ -222,6 +269,7 @@
 				73921A087D132C3883360A7A /* Diagnostics */,
 				219428DC40AFC0008BFBEA72 /* Input */,
 				74AC54D59646DFEB9FEF2439 /* Layout */,
+				DEDF5C40B968619B1571F494 /* Management */,
 				A68C051F07F742E992CF9362 /* Rendering */,
 				61E1CACF963C519FD6C97B9B /* Sync */,
 			);
@@ -241,10 +289,28 @@
 			children = (
 				055BE4E49E01DA2D92171916 /* App */,
 				8C23D0D3183D37B2FEC125E0 /* KeyboardExtension */,
+				CBC10A5DA18E6A0DD870863D /* Management */,
 				4AF68D4E1E08F91087430201 /* Packages */,
 				A36CAE00F49591968AEA48B1 /* Tests */,
 				400714EAEDBDADBA2BEA134B /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		CBC10A5DA18E6A0DD870863D /* Management */ = {
+			isa = PBXGroup;
+			children = (
+				91F4054723A85AD98C618902 /* ManagementFileTransfer.swift */,
+				4F02A847C98244F757C9DF55 /* ManagementProtocol.swift */,
+			);
+			path = Management;
+			sourceTree = "<group>";
+		};
+		DEDF5C40B968619B1571F494 /* Management */ = {
+			isa = PBXGroup;
+			children = (
+				9BDA74C89A0EB6906FDCE22E /* ManagementInvitationTests.swift */,
+			);
+			path = Management;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -254,9 +320,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2A227D08F978B9603972476F /* Build configuration list for PBXNativeTarget "RIMEForiOS" */;
 			buildPhases = (
-				E19A5101ACAA76807138EEB0 /* Copy SharedSupport */,
 				14D753B1BCD1C878E5E0F563 /* Sources */,
 				532393B310E12395DD3DA8B4 /* Resources */,
+				162726CCB72F02757EF716BA /* Frameworks */,
 				24D9FF0470AD2A87B76C7497 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -266,6 +332,9 @@
 			);
 			name = RIMEForiOS;
 			packageProductDependencies = (
+				10C36739553A14AD11DEBC03 /* RimeEngine */,
+				4652E900C29D6DE7D95EA3AC /* RimeSync */,
+				A14529ACC0A120EDC1B29647 /* ZIPFoundation */,
 			);
 			productName = RIMEForiOS;
 			productReference = 113861617023054EAB9A0623 /* RIMEForiOS.app */;
@@ -286,7 +355,6 @@
 			packageProductDependencies = (
 				6AD4C0BFCC1B3A73D832A2E2 /* KeyboardUI */,
 				DAE2EF47BAEEBAEEA7C06A7A /* RimeEngine */,
-				FBBCA9489D3028D47129935A /* KeyboardModels */,
 				7BA49B62D71A5D59FCDBC860 /* RimeSync */,
 			);
 			productName = RIMECoreTests;
@@ -307,9 +375,7 @@
 			name = RIMEKeyboard;
 			packageProductDependencies = (
 				1C9A04D1E36BB409CF6F966A /* RimeEngine */,
-				969F498184379B1C290D4212 /* KeyboardModels */,
 				14859DFB289D4BFC817F50BE /* KeyboardUI */,
-				DC9838F7645C53656B7CCFFA /* RimeSync */,
 			);
 			productName = RIMEKeyboard;
 			productReference = D15AE302B13F1CB7F1269E93 /* RIMEKeyboard.appex */;
@@ -322,7 +388,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 				};
 			};
@@ -336,7 +402,7 @@
 			mainGroup = B3351E77CE4D6B822BA1545C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				46F227A26F838FEDEF809A30 /* XCLocalSwiftPackageReference "Packages/KeyboardModels" */,
+				89A99149D3B3A407F738F8E0 /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 				1ED87278704EAA02967079A8 /* XCLocalSwiftPackageReference "Packages/KeyboardUI" */,
 				F902F0FCD0E20516F5E658A5 /* XCLocalSwiftPackageReference "Packages/RimeEngine" */,
 				71AEBAF8063BB5A29754556D /* XCLocalSwiftPackageReference "Packages/RimeSync" */,
@@ -359,40 +425,23 @@
 			buildActionMask = 2147483647;
 			files = (
 				01BC8AB2E3C0C7F05D13FFE4 /* Assets.xcassets in Resources */,
+				5C454AB17509A2E69B8D5805 /* DictionarySources.json in Resources */,
 				1D0C57166FDAC2CACAD014BD /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		E19A5101ACAA76807138EEB0 /* Copy SharedSupport */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Copy SharedSupport";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "rm -rf \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/SharedSupport\" && cp -R \"${SRCROOT}/Resources/SharedSupport\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/SharedSupport\"";
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		062CFEA56C525086167ABA84 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C308106C8B6E07BB8E15C8AD /* ExtensionMaintenance.swift in Sources */,
 				CD3508EB1F4F77202AE1A59C /* KeyboardInputController.swift in Sources */,
+				721C29EA91B50478B71C6684 /* KeyboardManagement.swift in Sources */,
+				6DD6CB407534822D39775F07 /* ManagementFileTransfer.swift in Sources */,
+				881BC874234EA069D138EFF4 /* ManagementProtocol.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -400,8 +449,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A4BDBE5EF6BB7971B2C136C /* AppFeedback.swift in Sources */,
+				AAB4E6C61A9F54EBDCA25EBA /* DiagnosticsView.swift in Sources */,
+				26D822D2CEB2E26AC30A8434 /* DictionarySetup.swift in Sources */,
+				E8F9ED4C3DB4B2DC312FF6E7 /* DictionaryStore.swift in Sources */,
+				4B08E4FD0E60F5324E86E0E6 /* KeyboardExtensionInfo.swift in Sources */,
+				3CD398200D1D0061D812B34E /* ManagementConnection.swift in Sources */,
+				0E09CA4E9B398D72F943C806 /* ManagementFileTransfer.swift in Sources */,
+				306F07385D7D0971C0448DD2 /* ManagementProtocol.swift in Sources */,
+				DA5ABA0DE8E1DE87D615B93C /* ManagementSession.swift in Sources */,
 				FA0BB05574C4C666FE310F39 /* RIMEApp.swift in Sources */,
 				6366F2C1B7B40AEAC21869E7 /* SetupView.swift in Sources */,
+				2307B08A5FBA2FCBC36273A7 /* SyncSettingsView.swift in Sources */,
+				26DBCE5DD35CB4FAAE615130 /* SyncStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -412,13 +472,16 @@
 				D4FB975AD52453E8AB1AFE34 /* BoundedLogFileTests.swift in Sources */,
 				BE82DFEFEF748F58363006DA /* CandidateGridLayoutTests.swift in Sources */,
 				6802F2A9498F95C300B94A27 /* CompositionCommitTests.swift in Sources */,
+				CA7DDE715694CDB3F8507980 /* DictionaryReplacementTests.swift in Sources */,
 				E332AC5BE072B0A808D6E370 /* KeyboardDiagnosticsTests.swift in Sources */,
-				4EF0581B860889002B91E3DD /* KeyboardInputModelTests.swift in Sources */,
 				56DE83A3CFB2F2C85043D4F5 /* KeyboardPanelRenderingTests.swift in Sources */,
+				AFF96C8ADE158283DD5DF6AC /* KeyboardSessionModelTests.swift in Sources */,
+				9E147F01CF274A0C2B45512F /* ManagementFileTransfer.swift in Sources */,
+				20EA57DD4A28226EBE9A0A7E /* ManagementInvitationTests.swift in Sources */,
+				5BF60E0C999831A5B68816BE /* ManagementProtocol.swift in Sources */,
 				5B35DB33D245730720328FB9 /* MarkedTextWriterTests.swift in Sources */,
 				AB9FCFCA3DDBD7AB026A5D6B /* RowLayoutTests.swift in Sources */,
 				DDA428F81C6EB648AF62BDF5 /* ShiftTapTests.swift in Sources */,
-				1DB61DBD7231CB63AFDA8216 /* SyncCancellationTests.swift in Sources */,
 				78FE3C798DC3BF29E537DDD8 /* SyncSettingsTests.swift in Sources */,
 				E19CB64CEC982852439732B3 /* TextViewProxy.swift in Sources */,
 				F7C94CF2DC6DCE39E7C0CF05 /* ThemeTests.swift in Sources */,
@@ -472,7 +535,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 20;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -485,7 +548,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 3.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -517,7 +580,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -565,7 +627,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 20;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -584,7 +646,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 2.0.1;
+				MARKETING_VERSION = 3.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -616,7 +678,6 @@
 		BC353BF1C20AB085632837EB /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = KeyboardExtension/Keyboard.entitlements;
 				INFOPLIST_FILE = KeyboardExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -633,7 +694,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -650,7 +710,6 @@
 		E43F771F0C9F7C0BFA055B45 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = KeyboardExtension/Keyboard.entitlements;
 				INFOPLIST_FILE = KeyboardExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -709,10 +768,6 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/KeyboardUI;
 		};
-		46F227A26F838FEDEF809A30 /* XCLocalSwiftPackageReference "Packages/KeyboardModels" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/KeyboardModels;
-		};
 		71AEBAF8063BB5A29754556D /* XCLocalSwiftPackageReference "Packages/RimeSync" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/RimeSync;
@@ -723,7 +778,22 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		89A99149D3B3A407F738F8E0 /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = exactVersion;
+				version = 0.9.21;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		10C36739553A14AD11DEBC03 /* RimeEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RimeEngine;
+		};
 		14859DFB289D4BFC817F50BE /* KeyboardUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = KeyboardUI;
@@ -731,6 +801,10 @@
 		1C9A04D1E36BB409CF6F966A /* RimeEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RimeEngine;
+		};
+		4652E900C29D6DE7D95EA3AC /* RimeSync */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RimeSync;
 		};
 		6AD4C0BFCC1B3A73D832A2E2 /* KeyboardUI */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -740,21 +814,14 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = RimeSync;
 		};
-		969F498184379B1C290D4212 /* KeyboardModels */ = {
+		A14529ACC0A120EDC1B29647 /* ZIPFoundation */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = KeyboardModels;
+			package = 89A99149D3B3A407F738F8E0 /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
 		};
 		DAE2EF47BAEEBAEEA7C06A7A /* RimeEngine */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RimeEngine;
-		};
-		DC9838F7645C53656B7CCFFA /* RimeSync */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = RimeSync;
-		};
-		FBBCA9489D3028D47129935A /* KeyboardModels */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = KeyboardModels;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
